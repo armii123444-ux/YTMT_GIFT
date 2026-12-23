@@ -1,0 +1,667 @@
+:root {
+  --aqua-splash: #85ced1;
+  --aqua-light: #e6f5f6;
+  --aqua-dark: #4fa3a7;
+  --aqua-darker: #3a8286;
+  --text: #2f3e40;
+  --text-muted: #6b7c7e;
+  --white: #ffffff;
+    --gold: #f5b942;
+  --coral: #ff8a80;
+    --app-font: "Prompt", "Segoe UI", Tahoma, sans-serif;
+  --bs-body-font-family: var(--app-font);
+}
+
+body {
+    font-family: var(--app-font);
+  font-weight: 400;
+  color: var(--text);
+  background: linear-gradient(160deg, #f4fbfb 0%, var(--aqua-light) 50%, #d4eef0 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* ================= Navbar ================= */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 12px 16px;
+}
+
+.app-navbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(58, 130, 134, 0.15);
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.app-brand-logo {
+  height: 36px;
+  width: auto;
+}
+
+.app-brand-divider {
+  width: 2px;
+  height: 32px;
+  background: var(--aqua-splash);
+  border-radius: 2px;
+}
+
+.app-brand-badge {
+  padding: 4px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--aqua-darker), var(--aqua-splash));
+  box-shadow: 0 4px 10px rgba(79, 163, 167, 0.35);
+}
+
+.app-brand-gift {
+  display: inline-block;
+  margin-right: 4px;
+  animation: app-wiggle 2.5s ease-in-out infinite;
+}
+
+@keyframes app-wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  75% { transform: rotate(-15deg); }
+  85% { transform: rotate(15deg); }
+  95% { transform: rotate(-8deg); }
+}
+
+.app-nav-collapse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 16px;
+}
+
+.app-nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 16px;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+
+.app-nav-link:hover,
+.app-nav-link:focus-visible {
+  color: var(--aqua-darker);
+  background: var(--aqua-light);
+}
+
+.app-nav-link--strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.app-nav-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Dropdown */
+.app-dropdown {
+  position: relative;
+}
+
+.app-caret {
+  font-size: 12px;
+  margin-left: 2px;
+  transition: transform 0.2s;
+}
+
+.app-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 190px;
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(58, 130, 134, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+
+.app-dropdown:hover .app-dropdown-menu,
+.app-dropdown:focus-within .app-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.app-dropdown:hover .app-caret,
+.app-dropdown:focus-within .app-caret {
+  transform: rotate(180deg);
+}
+
+.app-dropdown-menu a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.app-dropdown-menu a:hover {
+  background: var(--aqua-light);
+  color: var(--aqua-darker);
+}
+
+/* ปุ่มคู่มือ (ปุ่มเด่น) */
+.app-btn-manual {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 10px 22px;
+  font-weight: 700;
+  color: var(--white);
+  text-decoration: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--aqua-dark), var(--aqua-darker));
+  box-shadow: 0 6px 16px rgba(58, 130, 134, 0.4);
+  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+}
+
+.app-btn-manual:hover {
+  color: var(--white);
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(58, 130, 134, 0.45);
+}
+
+/* ผู้ใช้ + ออกจากระบบ */
+.app-nav-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.app-user-name {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.app-user-icon {
+  margin-right: 4px;
+}
+
+.app-logout-form {
+  margin: 0;
+}
+
+.app-btn-logout {
+  padding: 9px 20px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--white);
+  border: 1.5px solid #d6e9ea;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.app-btn-logout:hover {
+  color: #b42318;
+  border-color: #f5c2c0;
+  background: #fdecea;
+}
+
+/* Hamburger (มือถือ) */
+.app-nav-toggle {
+  display: none;
+}
+
+.app-nav-burger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  margin-left: auto;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.app-nav-burger span {
+  width: 24px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--aqua-darker);
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+@media (max-width: 1100px) {
+  .app-navbar {
+    flex-wrap: wrap;
+  }
+
+  .app-nav-burger {
+    display: flex;
+  }
+
+  .app-nav-collapse {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 12px;
+    border-top: 1px solid var(--aqua-light);
+  }
+
+  .app-nav-toggle:checked ~ .app-nav-collapse {
+    display: flex;
+  }
+
+  .app-nav-toggle:checked + .app-nav-burger span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .app-nav-toggle:checked + .app-nav-burger span:nth-child(2) { opacity: 0; }
+  .app-nav-toggle:checked + .app-nav-burger span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  .app-nav-menu {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-nav-link {
+    width: 100%;
+  }
+
+  .app-dropdown-menu {
+    position: static;
+    box-shadow: none;
+    background: var(--aqua-light);
+    display: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .app-dropdown:focus-within .app-dropdown-menu,
+  .app-dropdown:hover .app-dropdown-menu {
+    display: block;
+  }
+
+  .app-btn-manual {
+    display: flex;
+    margin: 8px 0 0;
+    justify-content: center;
+  }
+
+  .app-nav-user {
+    justify-content: space-between;
+    padding-top: 12px;
+  }
+}
+
+/* ================= หน้า Home (ธีมรับของรางวัล) ================= */
+.app-home {
+  padding: 24px 0 48px;
+}
+
+.app-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 48px 56px;
+  margin-bottom: 40px;
+  border-radius: 28px;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.25), transparent 40%),
+    linear-gradient(135deg, var(--aqua-splash) 0%, var(--aqua-dark) 55%, var(--aqua-darker) 100%);
+  box-shadow: 0 15px 40px rgba(58, 130, 134, 0.3);
+  overflow: hidden;
+}
+
+/* Confetti */
+.app-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.app-confetti span {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.85;
+  animation: app-confetti 6s linear infinite;
+}
+.app-confetti span:nth-child(odd)  { background: var(--gold); }
+.app-confetti span:nth-child(even) { background: var(--white); }
+.app-confetti span:nth-child(3n)   { background: var(--coral); }
+.app-confetti span:nth-child(1)  { left: 5%;  animation-delay: 0s; }
+.app-confetti span:nth-child(2)  { left: 14%; animation-delay: 1.2s; animation-duration: 7s; }
+.app-confetti span:nth-child(3)  { left: 25%; animation-delay: 2.4s; }
+.app-confetti span:nth-child(4)  { left: 36%; animation-delay: .6s;  animation-duration: 8s; }
+.app-confetti span:nth-child(5)  { left: 47%; animation-delay: 3s; }
+.app-confetti span:nth-child(6)  { left: 58%; animation-delay: 1.8s; animation-duration: 7s; }
+.app-confetti span:nth-child(7)  { left: 68%; animation-delay: 4s; }
+.app-confetti span:nth-child(8)  { left: 77%; animation-delay: .3s;  animation-duration: 9s; }
+.app-confetti span:nth-child(9)  { left: 86%; animation-delay: 2.7s; }
+.app-confetti span:nth-child(10) { left: 95%; animation-delay: 5s;   animation-duration: 7s; }
+
+@keyframes app-confetti {
+  0%   { transform: translateY(0) rotate(0); opacity: 0; }
+  10%  { opacity: .9; }
+  100% { transform: translateY(380px) rotate(540deg); opacity: 0; }
+}
+
+.app-hero-text {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+}
+
+.app-hero-tag {
+  display: inline-block;
+  padding: 4px 14px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.app-hero-title {
+  margin: 0 0 10px;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.app-hero-subtitle {
+  margin: 0 0 24px;
+  font-size: 16px;
+  opacity: 0.95;
+}
+
+.app-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--aqua-darker);
+  text-decoration: none;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+
+.app-hero-cta:hover {
+  color: var(--aqua-darker);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+}
+
+.app-hero-art {
+  position: relative;
+  z-index: 1;
+  width: 200px;
+  height: 160px;
+  flex-shrink: 0;
+}
+
+.app-hero-gift {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 120px;
+  line-height: 1;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.2));
+  animation: app-float 4s ease-in-out infinite;
+}
+
+.app-hero-spark {
+  position: absolute;
+  font-size: 26px;
+  animation: app-twinkle 2s ease-in-out infinite;
+}
+.app-hero-spark.s1 { top: 0;     left: 10px; }
+.app-hero-spark.s2 { top: 10px;  right: 6px; animation-delay: .7s; font-size: 22px; }
+.app-hero-spark.s3 { bottom: 0;  right: 30px; animation-delay: 1.3s; }
+
+@keyframes app-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50%      { transform: translateY(-12px) rotate(6deg); }
+}
+
+@keyframes app-twinkle {
+  0%, 100% { transform: scale(.7); opacity: .4; }
+  50%      { transform: scale(1.15); opacity: 1; }
+}
+
+.app-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--aqua-darker);
+}
+
+.app-section-title::before {
+  content: "";
+  width: 6px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--gold), var(--aqua-dark));
+}
+
+/* ขั้นตอน */
+.app-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  list-style: none;
+  margin: 0 0 40px;
+  padding: 0;
+}
+
+.app-step {
+  position: relative;
+  padding: 28px 24px 24px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px dashed var(--aqua-splash);
+  text-align: center;
+}
+
+.app-step-no {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--white);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), #e9a23b);
+  box-shadow: 0 4px 10px rgba(233, 162, 59, 0.4);
+}
+
+.app-step-icon {
+  display: block;
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.app-step h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--aqua-darker);
+}
+
+.app-step p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* การ์ดเมนู */
+.app-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.app-card {
+  position: relative;
+  display: block;
+  padding: 28px 56px 28px 24px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 20px rgba(58, 130, 134, 0.12);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* แถบริบบิ้นบนการ์ด */
+.app-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 28px;
+  width: 12px;
+  height: 100%;
+  background: var(--aqua-light);
+  transition: background 0.2s;
+}
+
+.app-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.app-card:hover {
+  color: var(--text);
+  transform: translateY(-6px);
+  box-shadow: 0 16px 30px rgba(58, 130, 134, 0.22);
+}
+
+.app-card:hover::after {
+  background: rgba(245, 185, 66, 0.25);
+}
+
+.app-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  font-size: 28px;
+  border-radius: 16px;
+  background: var(--aqua-light);
+  transition: transform 0.2s;
+}
+
+.app-card:hover .app-card-icon {
+  transform: rotate(-10deg) scale(1.1);
+}
+
+.app-card h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--aqua-darker);
+}
+
+.app-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+  .app-hero {
+    flex-direction: column-reverse;
+    text-align: center;
+    padding: 36px 24px;
+  }
+
+  .app-hero-title {
+    font-size: 28px;
+  }
+
+  .app-hero-art {
+    width: 160px;
+    height: 130px;
+  }
+
+  .app-hero-gift {
+    font-size: 90px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-hero-gift,
+  .app-hero-spark,
+  .app-confetti span,
+  .app-brand-gift {
+    animation: none;
+  }
+  .app-confetti { display: none; }
+}

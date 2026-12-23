@@ -1,0 +1,162 @@
+@{
+    ViewData["Title"] = "รายงาน";
+}
+
+<link rel="stylesheet" href="~/css/report.css" asp-append-version="true" />
+
+<section class="rpt-page">
+    <div class="rpt-header">
+        <h1 class="rpt-title"><span class="rpt-title-icon">📊</span> รายงานการรับของรางวัล</h1>
+        <p class="rpt-subtitle">สรุปจำนวนพนักงานที่รับแล้วและคงเหลือ แยกตามกิจกรรมและกะการทำงาน</p>
+    </div>
+
+    <!-- ตัวกรอง -->
+    <div class="rpt-card rpt-filter">
+        <div class="rpt-field">
+            <label for="rptYear">ปี</label>
+            <select id="rptYear"></select>
+        </div>
+        <div class="rpt-field">
+            <label for="rptMonth">เดือน</label>
+            <select id="rptMonth">
+                <option value="">ทั้งหมด</option>
+                <option value="1">มกราคม</option>
+                <option value="2">กุมภาพันธ์</option>
+                <option value="3">มีนาคม</option>
+                <option value="4">เมษายน</option>
+                <option value="5">พฤษภาคม</option>
+                <option value="6">มิถุนายน</option>
+                <option value="7">กรกฎาคม</option>
+                <option value="8">สิงหาคม</option>
+                <option value="9">กันยายน</option>
+                <option value="10">ตุลาคม</option>
+                <option value="11">พฤศจิกายน</option>
+                <option value="12">ธันวาคม</option>
+            </select>
+        </div>
+        <div class="rpt-field rpt-field--grow">
+            <label for="rptEvent">กิจกรรม</label>
+            <select id="rptEvent">
+                <option value="">ทั้งหมด</option>
+            </select>
+        </div>
+        <div class="rpt-filter-actions">
+            <button type="button" id="rptSearch" class="rpt-btn rpt-btn--primary">🔍 ค้นหา</button>
+            <button type="button" id="rptExport" class="rpt-btn rpt-btn--ghost">⬇️ Excel</button>
+        </div>
+    </div>
+
+    <!-- สรุปภาพรวม -->
+    <div class="rpt-stats">
+        <div class="rpt-stat">
+            <span class="rpt-stat-icon">👥</span>
+            <div>
+                <div class="rpt-stat-label">พนักงานทั้งหมด</div>
+                <div class="rpt-stat-value" id="statTotal">0</div>
+            </div>
+        </div>
+        <div class="rpt-stat rpt-stat--aqua">
+            <span class="rpt-stat-icon">✅</span>
+            <div>
+                <div class="rpt-stat-label">รับแล้ว</div>
+                <div class="rpt-stat-value" id="statReceived">0</div>
+            </div>
+        </div>
+        <div class="rpt-stat rpt-stat--coral">
+            <span class="rpt-stat-icon">⏳</span>
+            <div>
+                <div class="rpt-stat-label">คงเหลือ</div>
+                <div class="rpt-stat-value" id="statRemain">0</div>
+            </div>
+        </div>
+        <div class="rpt-stat rpt-stat--gold">
+            <span class="rpt-stat-icon">📈</span>
+            <div>
+                <div class="rpt-stat-label">รับแล้ว (%)</div>
+                <div class="rpt-stat-value" id="statPercent">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- กราฟ -->
+    <div class="rpt-card">
+        <div class="rpt-card-head">
+            <h2>📈 จำนวนผู้รับของรางวัลแยกตามกะ</h2>
+        </div>
+        <div class="rpt-chart-wrap">
+            <canvas id="rptChart"></canvas>
+            <div class="rpt-empty" id="rptChartEmpty" hidden>ไม่มีข้อมูลในช่วงเวลาที่เลือก</div>
+        </div>
+    </div>
+
+    <!-- ตารางสรุป -->
+    <div class="rpt-card">
+        <div class="rpt-card-head">
+            <h2>📋 สรุปรายกิจกรรม</h2>
+            <span class="rpt-legend">
+                <span class="rpt-legend-item rpt-legend-item--received">รับแล้ว</span>
+                <span class="rpt-legend-item rpt-legend-item--remain">คงเหลือ</span>
+                · กดที่ตัวเลขเพื่อดูรายชื่อ
+            </span>
+        </div>
+        <div class="rpt-table-wrap">
+            <table class="rpt-table rpt-table--summary">
+                <thead id="rptHead"></thead>
+                <tbody id="rptBody"></tbody>
+                <tfoot id="rptFoot"></tfoot>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Modal รายชื่อ -->
+<div class="modal fade rpt-modal" id="rptListModal" tabindex="-1" aria-labelledby="rptListTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="rptListTitle">รายชื่อพนักงาน</h5>
+                    <div class="rpt-modal-sub" id="rptListSub"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+            </div>
+            <div class="rpt-modal-tools">
+                <div class="rpt-tabs" role="tablist">
+                    <button type="button" class="rpt-tab rpt-tab--received" data-status="received">
+                        ✅ รับแล้ว <span class="rpt-badge" id="tabReceived">0</span>
+                    </button>
+                    <button type="button" class="rpt-tab rpt-tab--remain" data-status="remain">
+                        ⏳ ยังไม่รับ <span class="rpt-badge" id="tabRemain">0</span>
+                    </button>
+                </div>
+                <div class="rpt-search">
+                    <span class="rpt-search-icon">🔍</span>
+                    <input type="search" id="rptListSearch" placeholder="ค้นหารหัส / ชื่อ / แผนก..." />
+                </div>
+            </div>
+            <div class="modal-body">
+                <table class="rpt-table rpt-table--list">
+                    <thead>
+                        <tr>
+                            <th class="rpt-center">#</th>
+                            <th>รหัสพนักงาน</th>
+                            <th>ชื่อ - นามสกุล</th>
+                            <th>แผนก</th>
+                            <th class="rpt-center">กะ</th>
+                            <th>สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rptListBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <span class="rpt-list-foot" id="rptListFoot"></span>
+                <button type="button" class="rpt-btn rpt-btn--ghost" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/page/report.js" asp-append-version="true"></script>
+}

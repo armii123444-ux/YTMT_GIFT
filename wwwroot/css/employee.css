@@ -1,0 +1,180 @@
+.emp-page {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 16px;
+    font-family: var(--app-font, 'Prompt', sans-serif);
+    color: var(--text, #2d3e40);
+}
+
+/* Header */
+.emp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.emp-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--aqua-darker, #3c8f93);
+}
+.emp-subtitle {
+    margin: 2px 0 0;
+    font-size: .9rem;
+    color: var(--text-muted, #6b8587);
+}
+.emp-total {
+    background: var(--white, #fff);
+    border: 1px solid var(--aqua-light, #d4eff0);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: .9rem;
+}
+.emp-total b { color: var(--aqua-darker, #3c8f93); }
+
+.emp-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.emp-btn-sync {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 18px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--aqua-splash, #85CED1), var(--aqua-dark, #5fb8bc));
+    color: #fff;
+    font-family: inherit;
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(60, 143, 147, .25);
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+}
+.emp-btn-sync:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(60, 143, 147, .35);
+}
+.emp-btn-sync:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+.emp-btn-sync.is-loading .emp-btn-sync__icon {
+    animation: emp-pulse 1s ease-in-out infinite;
+}
+@keyframes emp-pulse {
+    50% { opacity: .3; }
+}
+
+/* Card */
+.emp-card {
+    background: var(--white, #fff);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(60, 143, 147, .12);
+    overflow: hidden;
+}
+
+/* Toolbar */
+.emp-toolbar {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--aqua-light, #d4eff0);
+}
+.emp-search {
+    width: 100%;
+    max-width: 320px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--aqua-light, #d4eff0);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: .95rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+.emp-search:focus {
+    border-color: var(--aqua-splash, #85CED1);
+    box-shadow: 0 0 0 3px rgba(133, 206, 209, .3);
+}
+
+/* Table */
+.emp-table-wrap { overflow-x: auto; }
+.emp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .95rem;
+}
+.emp-table th {
+    background: linear-gradient(135deg, var(--aqua-splash, #85CED1), var(--aqua-dark, #5fb8bc));
+    color: #fff;
+    font-weight: 500;
+    text-align: left;
+    padding: 12px 16px;
+    white-space: nowrap;
+}
+.emp-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #eef6f6;
+    white-space: nowrap;
+}
+.emp-table tbody tr:nth-child(even) { background: #f8fcfc; }
+.emp-table tbody tr:hover { background: var(--aqua-light, #d4eff0); }
+.emp-table th:first-child,
+.emp-table td:first-child { width: 60px; text-align: center; }
+.emp-code {
+    font-weight: 600;
+    color: var(--aqua-darker, #3c8f93);
+}
+
+/* Shift badge */
+.emp-shift {
+    display: inline-block;
+    min-width: 48px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    text-align: center;
+}
+.emp-shift--day { background: #fff4d6; color: #b7791f; }
+.emp-shift--a   { background: #dff3f4; color: #2f8a8e; }
+.emp-shift--b   { background: #e8e4fb; color: #6b55c9; }
+.emp-shift--c   { background: #fde4e1; color: #c0574a; }
+
+/* Employee status */
+.emp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 500;
+}
+.emp-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.emp-status--active   { background: #e3f6ea; color: #2e8b57; }
+.emp-status--resigned { background: #fde8e8; color: #c0392b; }
+
+#pagination-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px; /* ระยะห่างจากตาราง */
+}
+
+@media (max-width: 576px) {
+    .emp-title { font-size: 1.3rem; }
+    .emp-search { max-width: 100%; }
+    .emp-table th, .emp-table td { padding: 10px 12px; }
+    .emp-header-actions { width: 100%; justify-content: space-between; }
+}

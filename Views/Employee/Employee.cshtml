@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = "Employee";
+    Layout = "_Layout";
+}
+
+    <link rel="stylesheet" href="~/css/employee.css" asp-append-version="true" />
+
+
+<div class="emp-page">
+   <div class="emp-header">
+        <div>
+            <h1 class="emp-title">👥 รายชื่อพนักงาน</h1>
+            <p class="emp-subtitle">Employee Master List</p>
+        </div>
+        <div class="emp-header-actions">
+            <span class="emp-total">ทั้งหมด <b id="empTotal">5</b> คน</span>
+            @* <button type="button" class="emp-btn-sync" id="btnSyncHBD"> *@
+                <a href="@Url.Action("Member", "Sso", new { option = 2 })" target="_blank" class="nav-link emp-btn-sync">
+                    <span class="emp-btn-sync__icon">🎂</span>
+                    <span>การจัดการรายชื่อ</span>
+                </a>
+            @* </button> *@
+            <button type="button" class="emp-btn-sync" id="btnSyncCloud">
+                <span class="emp-btn-sync__icon">☁️</span>
+                <span>Sync ข้อมูล</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="emp-card">
+        <div class="emp-toolbar">
+            <input type="text" class="emp-search" placeholder="🔍 ค้นหารหัส / ชื่อพนักงาน" />
+        </div>
+
+        <div class="emp-table-wrap">
+            <table class="emp-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>รหัสพนักงาน</th>
+                        <th>ชื่อ - นามสกุล</th>
+                        <th>แผนก</th>
+                        <th>กะ</th>
+                        <th>สถานะ</th>
+                    </tr>
+                </thead>
+                <tbody id="emp-tbody">
+                    <tr>
+                        <td>1</td>
+                        <td class="emp-code">RP26001</td>
+                        <td>สมชาย ใจดี</td>
+                        <td>Production</td>
+                        <td>Operator</td>
+                        <td><span class="emp-shift emp-shift--day">DAY</span></td>
+                         <td><span class="emp-status emp-status--active">ทำงานอยู่</span></td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td class="emp-code">RP26002</td>
+                        <td>สมหญิง รักงาน</td>
+                        <td>HR</td>
+                        <td>HR Officer</td>
+                        <td><span class="emp-shift emp-shift--a">A</span></td>
+                         <td><span class="emp-status emp-status--active">ทำงานอยู่</span></td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td class="emp-code">RP26003</td>
+                        <td>วิชัย มั่นคง</td>
+                        <td>QC</td>
+                        <td>Inspector</td>
+                        <td><span class="emp-shift emp-shift--b">B</span></td>
+                         <td><span class="emp-status emp-status--active">ทำงานอยู่</span></td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td class="emp-code">RP26004</td>
+                        <td>มานี มีสุข</td>
+                        <td>IT</td>
+                        <td>Programmer</td>
+                        <td><span class="emp-shift emp-shift--c">C</span></td>
+                         <td><span class="emp-status emp-status--active">ทำงานอยู่</span></td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td class="emp-code">RP26005</td>
+                        <td>ปิติ ยินดี</td>
+                        <td>Warehouse</td>
+                        <td>Staff</td>
+                        <td><span class="emp-shift emp-shift--day">DAY</span></td>
+                         <td><span class="emp-status emp-status--resigned">ลาออก</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <hr />
+
+            <div id="pagination-footer">
+                <div id="content-container"></div>
+                <div id="pagination-controls" class="pagination"></div>
+            </div>
+            <br />
+        </div>
+    </div>
+</div>
+
+@section Scripts {  
+    <script src="~/js/page/employee.js" asp-append-version="true"></script>
+}

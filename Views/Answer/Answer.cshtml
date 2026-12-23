@@ -1,0 +1,96 @@
+@{
+    ViewData["Title"] = "ผลการตอบกลับ";
+}
+
+<link rel="stylesheet" href="~/css/answer.css" asp-append-version="true" />
+
+<section class="ans-page">
+    <div class="ans-header">
+        <h1 class="ans-title"><span class="ans-title-icon">💬</span> ผลการตอบกลับ</h1>
+        <p class="ans-subtitle">ดูรายชื่อพนักงานที่ลงทะเบียน พร้อมคำตอบของแต่ละกิจกรรม</p>
+    </div>
+
+    <div class="ans-card">
+        <div class="ans-toolbar">
+            <div class="ans-search">
+                <span class="ans-search-icon">🔍</span>
+                <input type="search" id="ansEventSearch" placeholder="ค้นหาชื่อกิจกรรม..." />
+            </div>
+            <button type="button" id="ansSync" class="ans-btn ans-btn--primary">🔄 ดึงคำตอบจากผู้เข้าร่วมกิจกรรม</button>
+        </div>
+
+        <div class="ans-table-wrap">
+            <table class="ans-table ans-table--event">
+                <thead>
+                    <tr>
+                        <th class="ans-center">#</th>
+                        <th>กิจกรรม</th>
+                        <th>วันที่สร้าง</th>
+                        <th class="ans-center">คำถาม</th>
+                        <th class="ans-center">ลงทะเบียน</th>
+                        <th class="ans-center">รับของแล้ว</th>
+                        <th class="ans-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="ansEventBody"></tbody>
+            </table>
+        </div>
+        <hr />
+        <div class="ans-pager" id="ansEventPager"></div>
+    </div>
+</section>
+
+<!-- Modal รายละเอียดคำตอบ -->
+<div class="modal fade ans-modal" id="ansDetailModal" tabindex="-1" aria-labelledby="ansDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="ansDetailTitle">กิจกรรม</h5>
+                    <div class="ans-modal-sub" id="ansDetailSub"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+            </div>
+
+            <div class="ans-modal-tools">
+                <div class="ans-tabs" role="tablist">
+                    <button type="button" class="ans-tab is-active" data-status="">
+                        ทั้งหมด <span class="ans-badge" id="ansCntAll">0</span>
+                    </button>
+                    <button type="button" class="ans-tab ans-tab--wait" data-status="1">
+                        ⏳ ยังไม่รับของ <span class="ans-badge" id="ansCntWait">0</span>
+                    </button>
+                    <button type="button" class="ans-tab ans-tab--done" data-status="2">
+                        ✅ รับของแล้ว <span class="ans-badge" id="ansCntDone">0</span>
+                    </button>
+                </div>
+                <div class="ans-tools-right">
+                    <div class="ans-search">
+                        <span class="ans-search-icon">🔍</span>
+                        <input type="search" id="ansDetailSearch" placeholder="ค้นหารหัส / ชื่อ / คำตอบ..." />
+                    </div>
+                    <button type="button" id="ansExport" class="ans-btn ans-btn--ghost">⬇️ Excel</button>
+                </div>
+            </div>
+
+            <!-- รายการคำถามของกิจกรรม -->
+            <div class="ans-questions" id="ansQuestions"></div>
+
+            <div class="modal-body">
+                <table class="ans-table ans-table--detail">
+                    <thead id="ansDetailHead"></thead>
+                    <tbody id="ansDetailBody"></tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <span class="ans-foot" id="ansDetailFoot"></span>
+                <button type="button" class="ans-btn ans-btn--ghost" data-bs-dismiss="modal">ปิด</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/page/answer.js" asp-append-version="true"></script>
+}

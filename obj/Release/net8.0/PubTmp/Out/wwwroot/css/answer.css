@@ -1,0 +1,420 @@
+/* ================= หน้า ผลการตอบกลับ ================= */
+.ans-page {
+  padding: 24px 0 48px;
+}
+
+.ans-header {
+  margin-bottom: 24px;
+}
+
+.ans-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--aqua-darker);
+}
+
+.ans-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  font-size: 26px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--aqua-splash), var(--aqua-dark));
+  box-shadow: 0 6px 14px rgba(58, 130, 134, 0.3);
+}
+
+.ans-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* การ์ด */
+.ans-card {
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 24px rgba(58, 130, 134, 0.12);
+}
+
+.ans-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+/* ปุ่ม */
+.ans-btn {
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.2s, background 0.2s;
+}
+
+.ans-btn--primary {
+  color: var(--white);
+  border: none;
+  background: linear-gradient(135deg, var(--aqua-dark), var(--aqua-darker));
+  box-shadow: 0 6px 16px rgba(58, 130, 134, 0.35);
+}
+
+.ans-btn--primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+
+.ans-btn--ghost {
+  color: var(--aqua-darker);
+  background: var(--white);
+  border: 1.5px solid #d6e9ea;
+}
+
+.ans-btn--ghost:hover {
+  background: var(--aqua-light);
+}
+
+.ans-btn--view {
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--aqua-darker);
+  background: var(--aqua-light);
+  border: none;
+}
+
+.ans-btn--view:hover {
+  color: var(--white);
+  background: var(--aqua-dark);
+}
+
+/* ค้นหา */
+.ans-search {
+  position: relative;
+  min-width: 260px;
+}
+
+.ans-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+}
+
+.ans-search input {
+  width: 100%;
+  padding: 9px 14px 9px 36px;
+  font-family: inherit;
+  font-size: 14px;
+  background: #f8fcfc;
+  border: 2px solid var(--aqua-light);
+  border-radius: 12px;
+}
+
+.ans-search input:focus {
+  outline: none;
+  border-color: var(--aqua-splash);
+}
+
+/* ตาราง */
+.ans-table-wrap {
+  overflow-x: auto;
+}
+
+.ans-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.ans-table th,
+.ans-table td {
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+.ans-table thead th {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--aqua-darker);
+  background: var(--aqua-light);
+}
+
+.ans-table thead th:first-child { border-radius: 12px 0 0 12px; }
+.ans-table thead th:last-child  { border-radius: 0 12px 12px 0; }
+
+.ans-table tbody td {
+  border-bottom: 1px solid #eef5f5;
+}
+
+.ans-table tbody tr:hover {
+  background: #f8fcfc;
+}
+
+.ans-center { text-align: center; }
+
+.ans-empty {
+  padding: 32px !important;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ตารางกิจกรรม */
+.ans-event-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ans-date {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.ans-pill {
+  display: inline-block;
+  min-width: 40px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 20px;
+  color: var(--aqua-darker);
+  background: var(--aqua-light);
+}
+
+.ans-pill--gold  { color: #8a5a00; background: #fff4dc; }
+.ans-pill--green { color: #2b7a5b; background: #e3f6ee; }
+
+/* Modal */
+.ans-modal .modal-content {
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.ans-modal .modal-header {
+  padding: 18px 24px;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--aqua-dark), var(--aqua-darker));
+  border-bottom: none;
+}
+
+.ans-modal .modal-title { font-weight: 700; }
+.ans-modal .btn-close { filter: invert(1) grayscale(1) brightness(2); }
+
+.ans-modal-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.ans-modal-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #eef5f5;
+}
+
+.ans-tools-right {
+  display: flex;
+  gap: 10px;
+}
+
+.ans-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--aqua-light);
+}
+
+.ans-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.ans-tab.is-active {
+  color: var(--aqua-darker);
+  background: var(--white);
+  box-shadow: 0 2px 8px rgba(58, 130, 134, 0.15);
+}
+
+.ans-badge {
+  min-width: 26px;
+  padding: 1px 8px;
+  font-size: 12px;
+  color: var(--white);
+  text-align: center;
+  border-radius: 20px;
+  background: var(--aqua-dark);
+}
+
+.ans-tab--wait .ans-badge { background: var(--gold); }
+.ans-tab--done .ans-badge { background: #3fb58a; }
+
+/* รายการคำถาม */
+.ans-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #fbfefe;
+  border-bottom: 1px solid #eef5f5;
+}
+
+.ans-q {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 12px 6px 6px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--white);
+  border: 1px solid #d6e9ea;
+  border-radius: 20px;
+}
+
+.ans-q-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--white);
+  border-radius: 12px;
+  background: var(--aqua-dark);
+}
+
+.ans-q-req {
+  font-weight: 700;
+  color: var(--coral);
+}
+
+/* ตารางคำตอบ */
+.ans-modal .modal-body {
+  padding: 0 24px 8px;
+}
+
+.ans-table--detail thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.ans-table--detail .ans-col-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--white);
+}
+
+.ans-table--detail thead .ans-col-sticky {
+  z-index: 3;
+  background: var(--aqua-light);
+}
+
+.ans-table--detail tbody tr:hover .ans-col-sticky {
+  background: #f8fcfc;
+}
+
+.ans-emp-id {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--aqua-darker);
+}
+
+.ans-emp-name {
+  white-space: nowrap;
+}
+
+.ans-col-q {
+  min-width: 160px;
+  max-width: 260px;
+}
+
+.ans-q-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ans-answer {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.ans-no-answer {
+  color: #c5d3d4;
+}
+
+.ans-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 20px;
+}
+
+.ans-status--wait { color: #8a5a00; background: #fff4dc; }
+.ans-status--done { color: #2b7a5b; background: #e3f6ee; }
+
+.ans-modal .modal-footer {
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-top: 1px solid #eef5f5;
+}
+
+.ans-foot {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.ans-pager {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px; /* ระยะห่างจากตาราง */
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ans-card { padding: 20px 16px; }
+  .ans-search { min-width: 100%; }
+  .ans-tools-right { width: 100%; flex-wrap: wrap; }
+  .ans-toolbar .ans-btn { width: 100%; }
+}

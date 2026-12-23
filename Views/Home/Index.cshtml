@@ -1,0 +1,90 @@
+﻿@{
+    ViewData["Title"] = "หน้าหลัก";
+
+    var displayName = Context.Request.Cookies["PRO_USERNAME"];
+    var FirstName = Context.Request.Cookies["PRO_NAME"];
+    if (string.IsNullOrWhiteSpace(displayName))
+    {
+        displayName = Context.Request.Cookies["PRO_USER_ID"];
+    }
+    displayName = string.IsNullOrWhiteSpace(displayName) ? "EMP-1024" : FirstName;
+
+    var avatarInitial = string.IsNullOrWhiteSpace(FirstName)
+        ? "U"
+        : FirstName.FirstOrDefault().ToString().ToUpper();
+
+}
+
+<section class="app-home">
+    <div class="app-hero">
+        <div class="app-confetti" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="app-hero-text">
+            <span class="app-hero-tag">🎉 YTMT - GIFT</span>
+            <p class="subtitle">เข้าสู่ระบบเพื่อทำการสร้างกิจกรรม 🎉</p>
+            <h1 class="app-hero-title">สวัสดี, @displayName</h1>
+            <p class="app-hero-subtitle">ระบบการจัดการ การสร้างกิจกรรมและมอบของรางวัลให้กับพนักงาน</p>
+            @* <a class="app-hero-cta" href="#">
+                <span>🎁</span> สร้างกิจกรรม
+            </a> *@
+        </div>
+
+        <div class="app-hero-art" aria-hidden="true">
+            <span class="app-hero-gift">🎁</span>
+            <span class="app-hero-spark s1">✨</span>
+            <span class="app-hero-spark s2">⭐</span>
+            <span class="app-hero-spark s3">✨</span>
+        </div>
+    </div>
+
+    <h2 class="app-section-title">ขั้นตอนการรับของรางวัล</h2>
+    <ol class="app-steps">
+        <li class="app-step">
+            <span class="app-step-no">1</span>
+            <span class="app-step-icon">📝</span>
+            <h3>ลงทะเบียน</h3>
+            <p>ลงทะเบียนเพื่อแสดงสิทธิ์รับของรางวัล</p>
+        </li>
+        <li class="app-step">
+            <span class="app-step-no">2</span>
+            <span class="app-step-icon">🔍</span>
+            <h3>ตรวจสอบสิทธิ์</h3>
+            <p>ระบบตรวจสอบสิทธิ์และของรางวัลคงเหลือ</p>
+        </li>
+        <li class="app-step">
+            <span class="app-step-no">3</span>
+            <span class="app-step-icon">🎁</span>
+            <h3>รับของรางวัล</h3>
+            <p>รับของรางวัลตามวันและสถานที่ที่กำหนด</p>
+        </li>
+    </ol>
+
+    <h2 class="app-section-title">เมนูทั้งหมด</h2>
+    <div class="app-cards">
+        <a class="app-card" asp-controller="Activity" asp-action="Activity">
+            <span class="app-card-icon">🎁</span>
+            <h3>Gift Reward</h3>
+            <p>สร้างกิจกรรมและมอบของรางวัลให้กับพนักงาน</p>
+        </a>
+        <a class="app-card" asp-controller="Employee" asp-action="Employee">
+            <span class="app-card-icon">📝</span>
+            <h3>รายชื่อพนักงาน</h3>
+            <p>รายชื่อพนักงานที่เข้าร่วมกิจกรรมและรับของรางวัล</p>
+        </a>
+
+        <a class="app-card" asp-controller="Report" asp-action="Report">
+            <span class="app-card-icon">📊</span>
+            <h3>รายงาน</h3>
+            <p>รายงานการเข้าร่วมกิจกรรมและการรับของรางวัล</p>
+        </a>
+
+        <a class="app-card" href="#">
+            <span class="app-card-icon">📖</span>
+            <h3>คู่มือ</h3>
+            <p>วิธีลงทะเบียนและรับของรางวัลแบบทีละขั้นตอน</p>
+        </a>
+    </div>
+</section>

@@ -1,0 +1,92 @@
+@{
+    IgnoreBody();
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบ</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="~/css/login.css">
+
+      <link rel="stylesheet" href="~/lib/pagination/pagination.css" />
+    <link href="~/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/lib/fontawesome/css/all.min.css?ver2.0.0.1" rel="stylesheet" />
+</head>
+<body>
+  <!-- ฟองน้ำลอยขึ้น -->
+  <div class="bubbles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- กล่องของขวัญลอยตกแต่งพื้นหลัง -->
+  <div class="gifts" aria-hidden="true">
+    <svg class="gift g1" viewBox="0 0 64 64"><use href="#gift-icon"/></svg>
+    <svg class="gift g2" viewBox="0 0 64 64"><use href="#gift-icon"/></svg>
+    <svg class="gift g3" viewBox="0 0 64 64"><use href="#gift-icon"/></svg>
+    <svg class="gift g4" viewBox="0 0 64 64"><use href="#gift-icon"/></svg>
+    <svg class="gift g5" viewBox="0 0 64 64"><use href="#gift-icon"/></svg>
+    <svg class="gift g6" viewBox="0 0 64 64"><use href="#gift-icon"/></svg>
+  </div>
+
+  <main class="login-card">
+    <div class="logo">
+      <svg viewBox="0 0 64 64"><use href="#gift-icon"/></svg>
+    </div>
+    <h1>ยินดีต้อนรับ</h1>
+    <p class="subtitle">กรุณากรอกชื่อผู้ใช้และรหัสผ่าน</p>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>
+          <input type="text" id="username" name="username" placeholder="กรอกชื่อผู้ใช้" autocomplete="username" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7zm4 10.7V20h-2v-2.3a2 2 0 1 1 2 0z"/></svg>
+          <input type="password" id="password" name="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required>
+        </div>
+      </div>
+
+      <div id="loginMessage" class="message" role="alert"></div>
+
+      <button type="submit" class="btn-login">
+        <span>เข้าสู่ระบบ</span>
+        <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10zM4 11h7v2H4z"/></svg>
+      </button>
+    </form>
+  </main>
+
+  <!-- คลื่นด้านล่าง -->
+  <div class="waves" aria-hidden="true">
+    <svg class="wave w1" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60 C240 120 480 0 720 60 C960 120 1200 0 1440 60 V120 H0Z"/></svg>
+    <svg class="wave w2" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60 C240 120 480 0 720 60 C960 120 1200 0 1440 60 V120 H0Z"/></svg>
+  </div>
+
+  <!-- ไอคอนกล่องของขวัญ (ใช้ซ้ำทั้งหน้า) -->
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="gift-icon" viewBox="0 0 64 64">
+      <rect x="8" y="26" width="48" height="32" rx="4" fill="currentColor"/>
+      <rect x="4" y="18" width="56" height="12" rx="3" fill="currentColor" opacity=".85"/>
+      <rect x="28" y="18" width="8" height="40" fill="#fff" opacity=".9"/>
+      <path d="M32 18c-4-10-16-12-16-4 0 4 8 4 16 4zm0 0c4-10 16-12 16-4 0 4-8 4-16 4z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+</body>
+</html>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/sweetalert/sweetalert2.all.min.js"></script>
+<script src="~/lib/pagination/pagination.min.js"></script>
+<script src="~/js/page/login.js"></script>

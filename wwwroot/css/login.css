@@ -1,0 +1,300 @@
+:root {
+  --aqua-splash: #85ced1;
+  --aqua-light: #e6f5f6;
+  --aqua-dark: #4fa3a7;
+  --aqua-darker: #3a8286;
+  --text: #2f3e40;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Prompt", "Segoe UI", Tahoma, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, var(--aqua-light) 0%, var(--aqua-splash) 60%, var(--aqua-dark) 100%);
+  color: var(--text);
+  padding: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ---------- ฟองน้ำ ---------- */
+.bubbles span {
+  position: absolute;
+  bottom: -80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  animation: rise linear infinite;
+}
+.bubbles span:nth-child(1)  { left: 5%;  width: 30px; height: 30px; animation-duration: 9s; }
+.bubbles span:nth-child(2)  { left: 15%; width: 14px; height: 14px; animation-duration: 6s;  animation-delay: 1s; }
+.bubbles span:nth-child(3)  { left: 25%; width: 40px; height: 40px; animation-duration: 12s; animation-delay: 3s; }
+.bubbles span:nth-child(4)  { left: 38%; width: 18px; height: 18px; animation-duration: 8s;  animation-delay: 5s; }
+.bubbles span:nth-child(5)  { left: 50%; width: 26px; height: 26px; animation-duration: 10s; animation-delay: 2s; }
+.bubbles span:nth-child(6)  { left: 62%; width: 12px; height: 12px; animation-duration: 7s;  animation-delay: 4s; }
+.bubbles span:nth-child(7)  { left: 72%; width: 36px; height: 36px; animation-duration: 11s; }
+.bubbles span:nth-child(8)  { left: 82%; width: 20px; height: 20px; animation-duration: 9s;  animation-delay: 6s; }
+.bubbles span:nth-child(9)  { left: 90%; width: 28px; height: 28px; animation-duration: 13s; animation-delay: 1.5s; }
+.bubbles span:nth-child(10) { left: 96%; width: 10px; height: 10px; animation-duration: 6s;  animation-delay: 3.5s; }
+
+@keyframes rise {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: 1; }
+  50%  { transform: translateY(-55vh) translateX(20px); }
+  100% { transform: translateY(-115vh) translateX(-20px); opacity: 0; }
+}
+
+/* ---------- กล่องของขวัญลอย ---------- */
+.gift {
+  position: absolute;
+  color: var(--white);
+  opacity: 0.55;
+  filter: drop-shadow(0 4px 6px rgba(58, 130, 134, 0.3));
+  animation: float 6s ease-in-out infinite;
+}
+.g1 { top: 8%;  left: 8%;   width: 60px; }
+.g2 { top: 18%; right: 10%; width: 80px; animation-delay: 1s;   animation-duration: 7s; color: var(--aqua-darker); opacity: .35; }
+.g3 { top: 60%; left: 5%;   width: 90px; animation-delay: 2s;   animation-duration: 8s; }
+.g4 { top: 70%; right: 6%;  width: 56px; animation-delay: .5s; }
+.g5 { top: 40%; left: 20%;  width: 36px; animation-delay: 3s;   color: var(--aqua-darker); opacity: .3; }
+.g6 { top: 45%; right: 22%; width: 42px; animation-delay: 1.5s; animation-duration: 9s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50%      { transform: translateY(-25px) rotate(8deg); }
+}
+
+/* ---------- คลื่น ---------- */
+.waves {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 120px;
+  pointer-events: none;
+}
+.wave {
+  position: absolute;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  animation: wave 10s linear infinite;
+}
+.w1 { fill: rgba(255, 255, 255, 0.25); }
+.w2 { fill: rgba(58, 130, 134, 0.25); animation-duration: 15s; animation-direction: reverse; height: 80%; }
+
+@keyframes wave {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ---------- การ์ด Login ---------- */
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 380px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  padding: 70px 32px 40px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 15px 40px rgba(58, 130, 134, 0.35);
+  animation: pop-in 0.7s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(30px) scale(.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.logo {
+  position: absolute;
+  top: -45px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--aqua-splash), var(--aqua-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 5px solid var(--white);
+  box-shadow: 0 8px 20px rgba(58, 130, 134, 0.4);
+}
+.logo svg {
+  width: 48px;
+  color: var(--white);
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25%      { transform: translateY(-6px) rotate(-10deg); }
+  50%      { transform: translateY(0) rotate(0); }
+  75%      { transform: translateY(-4px) rotate(10deg); }
+}
+
+.login-card h1 {
+  text-align: center;
+  color: var(--aqua-darker);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #6b7c7e;
+  margin-bottom: 28px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+input,
+button {
+  font-family: inherit;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap .icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  fill: var(--aqua-dark);
+  pointer-events: none;
+  transition: fill 0.2s;
+}
+
+.input-wrap input {
+  width: 100%;
+  padding: 12px 14px 12px 44px;
+  font-size: 15px;
+  border: 2px solid var(--aqua-light);
+  border-radius: 10px;
+  background: #f8fcfc;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-wrap input:focus {
+  outline: none;
+  border-color: var(--aqua-splash);
+  box-shadow: 0 0 0 3px rgba(133, 206, 209, 0.35);
+}
+
+.input-wrap:focus-within .icon {
+  fill: var(--aqua-darker);
+}
+
+.btn-login {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--aqua-dark), var(--aqua-darker));
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 15px rgba(79, 163, 167, 0.4);
+  transition: filter 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+
+.btn-login svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  transition: transform 0.2s;
+}
+
+.btn-login:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 20px rgba(58, 130, 134, 0.5);
+}
+
+.btn-login:hover svg {
+  transform: translateX(4px);
+}
+
+.btn-login:active {
+  transform: scale(0.98);
+}
+
+
+/* ---------- ข้อความแจ้งเตือน ---------- */
+.message {
+  display: none;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  border: 1px solid transparent;
+  border-left-width: 4px;
+}
+.message.error,
+.message.success,
+.message.warning,
+.message.info {
+  display: block;
+}
+.message.error {
+  color: #b42318;
+  background: #fdecea;
+  border-color: #f5c2c0;
+  border-left-color: #e5484d;
+}
+.message.success {
+  color: #1e7a3c;
+  background: #e8f7ee;
+  border-color: #b7e4c7;
+  border-left-color: #2fb35f;
+}
+.message.warning {
+  color: #8a5a00;
+  background: #fff6e0;
+  border-color: #fde4a6;
+  border-left-color: #f5a524;
+}
+.message.info {
+  color: #1d5f99;
+  background: #e8f2fc;
+  border-color: #b9d7f5;
+  border-left-color: #3b8ee0;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}

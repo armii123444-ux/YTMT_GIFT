@@ -1,0 +1,201 @@
+@{
+    ViewData["Title"] = "สร้างกิจกรรม";
+}
+
+<link rel="stylesheet" href="~/css/activity.css" asp-append-version="true" />
+
+<section class="act-page">
+    <!-- หัวข้อหน้า -->
+    <div class="act-header">
+        <div>
+            <h1 class="act-title"><span class="act-title-icon">🎁</span> สร้างกิจกรรม</h1>
+            <p class="act-subtitle">สร้างและจัดการกิจกรรมแจกของรางวัลให้กับพนักงาน</p>
+
+            <button type="button" class="act-btn act-btn--primary"
+                    data-bs-toggle="modal" data-bs-target="#adminQrModal">
+                🌫️ Admin Web App
+            </button>
+        </div>
+       
+        <button type="button" class="act-btn act-btn--primary" data-bs-toggle="modal" data-bs-target="#activityModal">
+            ➕ สร้างกิจกรรม
+        </button>
+    </div>
+
+    <!-- รายการกิจกรรม -->
+    <div class="act-card">
+        <div class="act-card-head act-card-head--split">
+            <h2>📋 รายการกิจกรรม</h2>
+           <div class="act-search">
+                <span class="act-search-icon">🔍</span>
+                <input type="search" id="activitySearch" placeholder="ค้นหาชื่อกิจกรรม, ผู้สร้าง, วันที่..." autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="act-table-wrap">
+            <table class="act-table">
+                <thead>
+                    <tr>
+                        <th>ลำดับ</th>
+                        <th>ชื่อกิจกรรม</th>
+                        <th class="act-center">คำมั่นสัญญา</th>
+                        <th>สร้างโดย</th>
+                        <th>วันที่สร้าง</th>
+                        <th>แก้ไขโดย</th>
+                        <th>วันที่แก้ไข</th>
+                        <th class="act-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="activity-tbody">
+                    <tr>
+                        <td>1</td>
+                        <td class="act-name">Test Gift</td>
+                        <td class="act-center"><span class="act-badge act-badge--yes">✔ ใช่</span></td>
+                        <td>SYSADMIN</td>
+                        <td>17/12/2026 10:08</td>
+                        <td>SYSADMIN</td>
+                        <td>17/12/2026 10:08</td>
+                        <td class="act-center">
+                            <div class="act-actions">
+                                <button type="button" class="act-icon-btn act-icon-btn--edit" title="แก้ไข">✏️</button>
+                                <button type="button" class="act-icon-btn act-icon-btn--delete" title="ลบ">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td class="act-name">ตัวอย่าง: ของขวัญปีใหม่</td>
+                        <td class="act-center"><span class="act-badge act-badge--no">✖ ไม่ใช่</span></td>
+                        <td>SYSADMIN</td>
+                        <td>17/12/2026 11:30</td>
+                        <td>SYSADMIN</td>
+                        <td>17/12/2026 11:30</td>
+                        <td class="act-center">
+                            <div class="act-actions">
+                                <button type="button" class="act-icon-btn act-icon-btn--edit" title="แก้ไข">✏️</button>
+                                <button type="button" class="act-icon-btn act-icon-btn--delete" title="ลบ">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+         <div id="pagination-footer">
+                <div id="content-container"></div>
+                <div id="pagination-control-activity" class="pagination"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Modal สร้างกิจกรรม -->
+<div class="modal fade act-modal" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header act-modal-header">
+                <h2 class="modal-title" id="activityModalLabel">
+                    <span class="act-modal-icon">🎉</span> ข้อมูลกิจกรรม
+                </h2>
+                <button type="button" class="act-modal-close" data-bs-dismiss="modal" aria-label="ปิด">✕</button>
+            </div>
+
+            <form id="activityForm" class="act-form">
+                <div class="modal-body act-modal-body">
+                    <div class="act-form-grid">
+                        <div class="act-field act-field--full">
+                            <label for="EVENT_NAME">ชื่อกิจกรรม <span class="act-required">*</span></label>
+                            <input type="text" id="EVENT_NAME" name="EVENT_NAME" placeholder="เช่น ของขวัญปีใหม่ 2027" maxlength="200" required />
+                        </div>
+
+                       <div class="act-field act-field--full">
+                            <label>ตารางวันที่ แยกตามกะ <span class="act-required">*</span></label>
+                            <div class="act-shift-list" id="shiftList">
+                                <div class="act-shift-status">⏳ กำลังโหลดข้อมูลกะ...</div>
+                            </div>
+                        </div>
+                        <div class="act-field act-field--full">
+                            <label class="act-check">
+                                <input type="checkbox" id="EVENT_ADDITIONAL" name="EVENT_ADDITIONAL" value="" />
+                                <span class="act-check-box" aria-hidden="true"></span>
+                                <span class="act-check-text">
+                                    <strong>เพิ่มคำมั่นสัญญา (Event Additional)</strong>
+                                    <small>ติ๊กเพื่อระบุว่ากิจกรรมนี้ เพิ่มคำมั่นสัญญา</small>
+                                </span>
+                            </label>
+
+                            <div class="act-promise-size" id="promiseSizeBox" hidden>
+                                <span>จำนวนตัวอักษรสูงสุดของคำมั่นสัญญา</span>
+                                <input type="number" class="act-q-number" id="PROMISE_SIZE_DIGITS"
+                                    name="PROMISE_SIZE_DIGITS" value="100" min="1" max="4000" disabled />
+                                    <input type="hidden" id="PROMISE_QUESTION_ID" />
+                            </div>
+                        </div>
+
+                        <div class="act-field act-field--full">
+                            <div class="act-q-header">
+                                <span class="act-q-title">คำถามเพิ่มเติม <small id="questionCount">(0/4)</small></span>
+                                <button type="button" class="act-btn act-btn--add" id="btnAddQuestion">➕ เพิ่มคำถาม</button>
+                            </div>
+                            <div class="act-q-list" id="questionList">
+                                <div class="act-q-empty">ยังไม่มีคำถาม กด "เพิ่มคำถาม" เพื่อสร้าง (สูงสุด 4 ข้อ)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer act-modal-footer">
+                    <button type="button" class="act-btn act-btn--ghost" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="reset" class="act-btn act-btn--ghost">ล้างข้อมูล</button>
+                    <button type="submit" class="act-btn act-btn--primary act-submit-value">💾 บันทึกกิจกรรม</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal QR Code -->
+<div class="modal fade act-modal" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered act-qr-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="qrModalLabel">🔳 QR Code กิจกรรม</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+            </div>
+            <div class="modal-body act-qr-body">
+                <div class="act-qr-name" id="qrEventName"></div>
+                <div class="act-qr-frame">
+                    <img id="qrImage" alt="QR Code" />
+                </div>
+                <a class="act-qr-url" id="qrUrl" href="#" target="_blank" rel="noopener"></a>
+            </div>
+            <div class="modal-footer act-modal-footer">
+                <button type="button" class="act-btn act-btn--ghost" id="btnCopyQrUrl">📋 คัดลอกลิงก์</button>
+                <a class="act-btn act-btn--ghost" id="btnDownloadQr" href="#">⬇️ ดาวน์โหลด</a>
+                <button type="button" class="act-btn act-btn--primary" id="btnPrintQr">🖨️ พิมพ์</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="adminQrModal" tabindex="-1" aria-labelledby="adminQrLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content admin-qr">
+            <div class="modal-header">
+                <h5 class="modal-title" id="adminQrLabel">📱 Admin Web App</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="admin-qr__hint">สแกน QR Code ด้วยโทรศัพท์เพื่อเปิดระบบ</p>
+                <div id="adminQrBox" class="admin-qr__box"></div>
+                <a id="adminQrLink" class="admin-qr__link" target="_blank" rel="noopener"></a>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="act-btn" id="adminQrCopy">📋 คัดลอกลิงก์</button>
+                <button type="button" class="act-btn" id="adminQrDownload">⬇️ ดาวน์โหลด QR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/page/activity.js"></script>
+}

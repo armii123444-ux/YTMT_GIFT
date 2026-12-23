@@ -1,0 +1,87 @@
+@{
+
+    var displayName = Context.Request.Cookies["PRO_USERNAME"];
+    var FirstName = Context.Request.Cookies["PRO_NAME"];
+    if (string.IsNullOrWhiteSpace(displayName))
+    {
+        displayName = Context.Request.Cookies["PRO_USER_ID"];
+    }
+    displayName = string.IsNullOrWhiteSpace(displayName) ? "EMP-1024" : displayName + " : " + FirstName;
+
+    var avatarInitial = string.IsNullOrWhiteSpace(FirstName)
+        ? "U"
+        : FirstName.FirstOrDefault().ToString().ToUpper();
+
+}
+
+<header class="app-header">
+    <nav class="app-navbar">
+        <a class="app-brand" asp-controller="Home" asp-action="Index">
+            <img src="~/lib/images/yokohama-logo_white.png" alt="Logo" class="app-brand-logo" />
+            <span class="app-brand-divider"></span>
+            <span class="app-brand-badge"><span class="app-brand-gift">🎁</span> YTMT - GIFT</span>
+        </a>
+
+        <input type="checkbox" id="navToggle" class="app-nav-toggle" />
+        <label for="navToggle" class="app-nav-burger" aria-label="เปิดเมนู">
+            <span></span><span></span><span></span>
+        </label>
+
+        <div class="app-nav-collapse">
+            <ul class="app-nav-menu">
+
+                <li>
+                    <a class="app-nav-link" asp-controller="Activity" asp-action="Activity">
+                        <span class="app-nav-icon">🎁</span> สร้างกิจกรรม
+                    </a>
+                </li>
+                <li>
+                    <a class="app-nav-link" asp-controller="Answer" asp-action="Answer">
+                        <span class="app-nav-icon">💬</span> การตอบกลับ
+                    </a>
+                </li>
+                <li>
+                    <a class="app-nav-link" asp-controller="Employee" asp-action="Employee">
+                        <span class="app-nav-icon">👥</span> รายชื่อพนักงาน
+                    </a>
+                </li>
+                <li>
+                    <a class="app-nav-link" asp-controller="Report" asp-action="Report">
+                        <span class="app-nav-icon">📊</span> รายงาน
+                    </a>
+                </li>
+
+                <li class="app-dropdown">
+                    <button type="button" class="app-nav-link app-dropdown-toggle">
+                        <span class="app-nav-icon">⚙️</span> จัดการ
+                        <span class="app-caret">▾</span>
+                    </button>
+                    <ul class="app-dropdown-menu">
+                        <li>
+                            <a href="@Url.Action("Member", "Sso", new { option = 1 })" target="_blank" class="app-nav-link">
+                                <span class="app-nav-icon">🔐</span> ระบบจัดการผู้ใช้
+                            </a>
+                        </li>
+                        <li>
+                            <a class="app-nav-link" asp-controller="Logs" asp-action="Logs">
+                                <span class="app-nav-icon">📝</span> รายงานการใช้งานระบบ
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    <a class="app-btn-manual" href="#">
+                        <span class="app-nav-icon">📖</span> คู่มือ
+                    </a>
+                </li>
+            </ul>
+
+            <div class="app-nav-user">
+                <span class="app-user-name" title="@displayName">
+                    <span class="app-user-icon">👤</span> @displayName
+                </span>
+                <button type="button" class="app-btn-logout">ออกจากระบบ</button>
+            </div>
+        </div>
+    </nav>
+</header>
