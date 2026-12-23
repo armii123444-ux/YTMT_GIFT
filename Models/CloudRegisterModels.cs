@@ -63,6 +63,16 @@ namespace YTMT_GIFT.Models
         public string? Text { get; set; }
     }
 
+    public class AnswerQuestionModel_1
+    {
+        public int Id { get; set; }
+        public string? Name { get; set; }
+        public int QuestionCount { get; set; }
+        public int Registered { get; set; }
+        public int Received { get; set; }
+        public DateTime? RecDate { get; set; }
+    }
+
     public class AnswerEmpRowModel
     {
         public string EmpId { get; set; } = "";
@@ -76,5 +86,18 @@ namespace YTMT_GIFT.Models
     {
         public List<AnswerQuestionModel> Questions { get; set; } = new();
         public List<AnswerEmpRowModel> Rows { get; set; } = new();
+        public List<AnswerScheduleModel> Schedules { get; set; } = new();   
+        public List<AnswerQuestionModel_1> Questions_1 { get; set; } = new();   
+
     }
+
+    public class AnswerScheduleModel
+    {
+        public string? Shift { get; set; }      // DAY / A / B / C
+        public string? Date { get; set; }       // yyyy-MM-dd
+        public string? StartTime { get; set; }  // HH:mm
+        public string? EndTime { get; set; }
+    }
+
+
 }

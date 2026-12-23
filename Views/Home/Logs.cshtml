@@ -1,0 +1,106 @@
+@{
+    ViewData["Title"] = "ประวัติการใช้งาน";
+}
+
+<link rel="stylesheet" href="~/css/logs.css" asp-append-version="true" />
+
+<section class="log-page">
+    <div class="log-header">
+        <h1 class="log-title"><span class="log-title-icon">📜</span> ประวัติการใช้งาน</h1>
+        <p class="log-subtitle">ตรวจสอบการทำงานของระบบ การ Sync และการแก้ไขข้อมูลทั้งหมด</p>
+    </div>
+
+    <div class="log-card">
+        <!-- ตัวกรอง -->
+        <div class="log-filters">
+            <div class="log-field log-field--search">
+                <label for="logSearch">ค้นหา</label>
+                <div class="log-search">
+                    <span class="log-search-icon">🔍</span>
+                    <input type="search" id="logSearch" placeholder="รายละเอียด, ผู้ทำรายการ, Action..." />
+                </div>
+            </div>
+
+            <div class="log-field">
+                <label for="logHeader">หัวข้อ</label>
+                <select id="logHeader" class="log-input">
+                    <option value="">ทั้งหมด</option>
+                </select>
+            </div>
+
+            <div class="log-field">
+                <label for="logDateFrom">ตั้งแต่วันที่</label>
+                <input type="date" id="logDateFrom" class="log-input" />
+            </div>
+
+            <div class="log-field">
+                <label for="logDateTo">ถึงวันที่</label>
+                <input type="date" id="logDateTo" class="log-input" />
+            </div>
+
+            <div class="log-field log-field--actions">
+                <button type="button" id="logSearchBtn" class="log-btn log-btn--primary">🔎 ค้นหา</button>
+                <button type="button" id="logResetBtn" class="log-btn log-btn--ghost">↺ ล้างตัวกรอง</button>
+            </div>
+        </div>
+
+        <!-- ระดับ + จำนวนต่อหน้า -->
+        <div class="log-toolbar">
+            <div class="log-levels" role="tablist">
+                <button type="button" class="log-level is-active" data-level="">
+                    📋 ทั้งหมด <span class="log-level-badge" id="lvAll">0</span>
+                </button>
+                <button type="button" class="log-level log-level--info" data-level="INFO">
+                    ✅ ปกติ <span class="log-level-badge" id="lvInfo">0</span>
+                </button>
+                <button type="button" class="log-level log-level--warning" data-level="WARNING">
+                    ⚠️ เตือน <span class="log-level-badge" id="lvWarning">0</span>
+                </button>
+                <button type="button" class="log-level log-level--error" data-level="ERROR">
+                    ❌ ผิดพลาด <span class="log-level-badge" id="lvError">0</span>
+                </button>
+            </div>
+
+            <div class="log-pagesize">
+                <label for="logPageSize">แสดง</label>
+                <select id="logPageSize" class="log-input log-input--sm">
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span>รายการ</span>
+            </div>
+        </div>
+
+        <!-- ตาราง -->
+        <div class="log-table-wrap">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th class="log-center">#</th>
+                        <th>วันเวลา</th>
+                        <th>หัวข้อ</th>
+                        <th>Action</th>
+                        <th>รายละเอียด</th>
+                        <th>ผู้ทำรายการ</th>
+                        <th class="log-center">ลิงก์</th>
+                    </tr>
+                </thead>
+                <tbody id="logBody">
+                    <tr><td colspan="7" class="log-empty">⏳ กำลังโหลดข้อมูล...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- คั่นหน้า -->
+        <div class="log-footer">
+            <div class="log-info" id="logInfo">แสดง 0 รายการ</div>
+            <div class="log-pager" id="logPager"></div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/page/logs.js" asp-append-version="true"></script>
+}

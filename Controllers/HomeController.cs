@@ -18,6 +18,11 @@ namespace YTMT_GIFT.Controllers
             return View();
         }
 
+        public IActionResult Logs()
+        {
+            return View();
+        }
+
         public IActionResult Privacy()
         {
             return View();

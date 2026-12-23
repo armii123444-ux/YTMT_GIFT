@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.DirectoryServices;
+using System.Net;                        // HttpStatusCode
+using System.Net.Http.Json;              // PostAsJsonAsync
+using System.Text.Json.Serialization;    // JsonPropertyName
 using YTMT_GIFT.Models;
 using Microsoft.Data.SqlClient;
+using System.Data;
 
 namespace YTMT_GIFT.Component
 {
@@ -21,6 +25,10 @@ namespace YTMT_GIFT.Component
                         //  await new LoginData().LogsUsersAD(users,"Login AD",$"User with username {users.Trim()} logged in.", configuration);
             return result;
         } 
+
+        public static async Task<SyncStaffResult> SyncStaffToCloudBuilder(IConfiguration configuration, IHttpClientFactory _httpFactory)
+                            => await new LoginData().SyncStaffToCloud(configuration, _httpFactory);
+
     }
 
     public class LoginData
@@ -254,6 +262,81 @@ namespace YTMT_GIFT.Component
             httpContext.Session.SetString("HR_EMP_ID", ytmtID ?? "");
         }
         
+
+        public async Task<SyncStaffResult> SyncStaffToCloud(IConfiguration configuration, IHttpClientFactory _httpFactory)
+        {
+            var result = new SyncStaffResult();
+            var strSql = new LoginStrSQL();
+
+            var master = await MasterConfig.LoadAsync(configuration);
+            string apiUrl = master.Get("CLOUD_API_BASE_URL_STAFF")?.TrimEnd('/')
+                ?? throw new Exception("ไม่พบค่า CLOUD_API_BASE_URL_STAFF ในตาราง Master");
+
+            var sqlHelper = new Connection(configuration);
+            DataTable dt = await sqlHelper.QueryTable(strSql.strSqlFetchStaffForSync(), new List<SqlParameter>());
+
+            // รวมตาม email: ถ้ามีแถวไหนยังใช้งาน (FLAG=1) ถือว่ายังใช้งาน
+            var staffs = dt.AsEnumerable()
+                .GroupBy(r => r["EMAIL"].ToString()!)
+                .Select(g => new
+                {
+                    Email  = g.Key,
+                    Name   = g.OrderByDescending(r => Convert.ToInt32(r["FLAG"])).First()["NAME"]?.ToString() ?? "",
+                    Active = g.Any(r => Convert.ToInt32(r["FLAG"]) == 1)
+                }).ToList();
+
+            result.Total = staffs.Count;
+            var client = _httpFactory.CreateClient("CloudApi");
+
+            foreach (var s in staffs)
+            {
+                try
+                {
+                    if (s.Active)
+                    {
+                        var body = new CloudStaffModel { Email = s.Email, Name = s.Name, Enabled = true };
+                        var (status, resp) = await PostOne(client, apiUrl, body);
+                        if (status == HttpStatusCode.Conflict)                 // 409 → ลองใหม่ 1 ครั้ง
+                            (status, resp) = await PostOne(client, apiUrl, body);
+
+                        if (status == HttpStatusCode.Created) result.Created++;
+                        else if (status == HttpStatusCode.NoContent || status == HttpStatusCode.OK) result.Updated++;
+                        else Fail(result, s.Email, status, resp);
+                    }
+                    else
+                    {
+                        var (status, resp) = await DeleteOne(client, apiUrl, s.Email);
+                        if (status == HttpStatusCode.OK || status == HttpStatusCode.NoContent || status == HttpStatusCode.NotFound)
+                            result.Deleted++;
+                        else Fail(result, s.Email, status, resp);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.Failed++;
+                    result.Errors.Add($"{s.Email}: {ex.Message}");
+                }
+            }
+            return result;
+        }
+
+        private static async Task<(HttpStatusCode Status, string Body)> PostOne(HttpClient client, string apiUrl, CloudStaffModel staff)
+        {
+            using var res = await client.PostAsJsonAsync(apiUrl, staff);
+            return (res.StatusCode, await res.Content.ReadAsStringAsync());
+        }
+
+        private static async Task<(HttpStatusCode Status, string Body)> DeleteOne(HttpClient client, string apiUrl, string email)
+        {
+            using var res = await client.DeleteAsync($"{apiUrl}/{Uri.EscapeDataString(email)}");
+            return (res.StatusCode, await res.Content.ReadAsStringAsync());
+        }
+
+        private static void Fail(SyncStaffResult r, string email, HttpStatusCode status, string body)
+        {
+            r.Failed++;
+            r.Errors.Add($"{email}: {(int)status} {body}");
+        }
     }
 
     public class LoginStrSQL
@@ -273,6 +356,19 @@ namespace YTMT_GIFT.Component
                             ,[SECT_ID]
                         FROM [ITDB].[dbo].[HR_HBD_LOGIN]
                         WHERE FLAG = 1 AND EMP_ID = @p1;";
+        }
+
+        // TODO: เปลี่ยนชื่อคอลัมน์ให้ตรงกับ HR_HBD_LOGIN จริง
+        public string strSqlFetchStaffForSync()
+        {
+            return @"
+                SELECT
+                    LOWER(LTRIM(RTRIM(L.EMP_MAIL)))  AS EMAIL,
+                    LTRIM(RTRIM(L.EMP_NAME))         AS NAME,
+                    ISNULL(L.FLAG, 0)                AS FLAG
+                FROM [ITDB].[dbo].[HR_HBD_LOGIN] L
+                WHERE L.EMP_MAIL IS NOT NULL
+                AND LTRIM(RTRIM(L.EMP_MAIL)) <> '';";
         }
     }
 }

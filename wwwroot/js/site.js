@@ -5,6 +5,32 @@
 $(document).ready(function () {
     AppConfig.load();
 
+
+    $(document).on("click", "#btnSyncStaff", function () {
+        Swal.fire({
+            title: "Sync สมาชิกไป Firebase?",
+            text: "สมาชิกที่ FLAG = 0 จะถูกลบออกจาก Firebase",
+            icon: "question", showCancelButton: true,
+            confirmButtonText: "เชื่อมต่อ", cancelButtonText: "ยกเลิก"
+        }).then(r => {
+            if (!r.isConfirmed) return;
+            Swal.fire({ title: "กำลัง Sync...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            $.ajax({ url: (typeof BASE_URL !== 'undefined' ? BASE_URL : '/') + "api/staff/synccloud", type: "POST" ,data: { recBy: getCookie('PRO_USERNAME') ?? '' }})
+                .done(res => {
+                    Swal.fire({
+                        icon: res.failed ? "warning" : "success",
+                        title: "Sync เสร็จแล้ว",
+                        html: `ทั้งหมด <b>${res.total}</b> คน<br>
+                            ➕ เพิ่มใหม่ ${res.created} · ♻️ อัปเดต ${res.updated} · 🗑️ ลบ ${res.deleted}<br>
+                            ${res.failed ? `<span style="color:#c0392b">❌ ล้มเหลว ${res.failed}</span><br>
+                            <small>${res.errors.slice(0, 5).join("<br>")}</small>` : ""}`
+                    });
+                })
+                .fail(xhr => Swal.fire("ผิดพลาด", xhr.responseJSON?.message || "Sync ไม่สำเร็จ", "error"));
+        });
+    });
+
     $('.app-btn-logout').on('click', function (e) {
         e.preventDefault();
         __logout();

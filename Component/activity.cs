@@ -190,6 +190,8 @@ namespace YTMT_GIFT.Component
                 qIndex++;
             }
 
+            sb.Append(sqlString.strSqlInsertEventTarget());
+
                // ===== 4) คืนค่า EVENT_ID =====
                 sb.Append(" SELECT @EVENT_ID;");                                                          // ← เพิ่ม
                 return await sqlHelper.ExecuteScalarSql(configuration, sb.ToString(), param);        // ← เดิม ExecuteSql
@@ -522,6 +524,22 @@ namespace YTMT_GIFT.Component
                         SET DELETE_DATE = GETDATE(),
                             DELETE_BY   = @p2
                     WHERE ID = @p1;";
+        }
+
+        public string strSqlInsertEventTarget()
+        {
+            return @"
+                INSERT INTO GIFT_HR_EVENT_TARGET (EVENT_ID, EMP_ID, SHIFT_NAME, REC_BY, REC_DATE)
+                SELECT @EVENT_ID,
+                    LTRIM(RTRIM(EI.EMP_ID)),
+                    UPPER(LTRIM(RTRIM(HS.SHIFT_NAME)),
+                    @p4,
+                    GETDATE()
+                FROM HR_HBD_EMPLOYEE_INFO EI
+                LEFT JOIN HR_HBD_SHIFT AS HS ON HS.ID = EI.EMP_SHIFT
+                WHERE ISNULL(EI.RESIGN, 0) = 0
+                AND ISNULL(LTRIM(RTRIM(EI.EMP_ID)), '') <> '';
+            ";
         }
 
 

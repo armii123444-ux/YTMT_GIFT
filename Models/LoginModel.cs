@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
 namespace YTMT_GIFT.Models
 {
     public class LoginModel
@@ -30,4 +32,21 @@ namespace YTMT_GIFT.Models
             public string Mail { get; init; } = "";
             public string Phone { get; init; } = "";
         }
+
+    public class CloudStaffModel
+    {
+        [JsonPropertyName("email")]   public string Email { get; set; } = "";
+        [JsonPropertyName("enabled")] public bool Enabled { get; set; } = true;
+        [JsonPropertyName("name")]    public string Name { get; set; } = "";
+    }
+
+    public class SyncStaffResult
+    {
+        public int Total { get; set; }
+        public int Created { get; set; }
+        public int Updated { get; set; }
+        public int Deleted { get; set; }
+        public int Failed { get; set; }
+        public List<string> Errors { get; set; } = new();
+    }
 }

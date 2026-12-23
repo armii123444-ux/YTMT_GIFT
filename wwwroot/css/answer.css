@@ -411,6 +411,50 @@
     margin-top: 15px; /* ระยะห่างจากตาราง */
 }
 
+/* ===== ตารางวันแจกของแต่ละกะ ===== */
+.ans-schedules {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 16px 24px 0;
+}
+.ans-sch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  font-family: inherit;
+  text-align: left;
+  background: var(--white);
+  border: 2px solid var(--aqua-light);
+  border-left: 6px solid var(--shift);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.ans-sch:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(58, 130, 134, 0.15); }
+.ans-sch.is-active { border-color: var(--shift); background: color-mix(in srgb, var(--shift) 10%, white); }
+.ans-sch.is-none { opacity: 0.6; }
+.ans-sch-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ans-sch-count { font-size: 12px; font-weight: 600; color: var(--aqua-darker); }
+.ans-sch-date  { font-size: 14px; font-weight: 600; color: #374151; }
+.ans-sch-time  { font-size: 12px; color: var(--text-muted, #6b7280); }
+
+.ans-shift-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--white);
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .ans-schedules { grid-template-columns: repeat(2, 1fr); padding: 12px 16px 0; }
+}
+
+
 /* Responsive */
 @media (max-width: 768px) {
   .ans-card { padding: 20px 16px; }

@@ -22,6 +22,7 @@ namespace YTMT_GIFT.Component
         public static async Task<List<AnswerEventModel>> fetchAnswerEventsBuilder(IConfiguration configuration)
         {
             var sqlHelper = new Connection(configuration);
+            var model = new AnswerDetailModel();
             DataTable dt = await sqlHelper.QueryTable(AnswerStrSQL.strSqlFetchAnswerEvents(), new List<SqlParameter>());
 
             return dt.AsEnumerable().Select(r => new AnswerEventModel
@@ -33,6 +34,7 @@ namespace YTMT_GIFT.Component
                 Registered    = r.Field<int>("REGISTERED"),
                 Received      = r.Field<int>("RECEIVED")
             }).ToList();
+
         }
 
         public static async Task<AnswerDetailModel> fetchAnswerDetailBuilder(int eventId, IConfiguration configuration)
@@ -43,6 +45,8 @@ namespace YTMT_GIFT.Component
             DataTable dtQ = await sqlHelper.QueryTable(AnswerStrSQL.strSqlFetchAnswerQuestions(), P());
             DataTable dtE = await sqlHelper.QueryTable(AnswerStrSQL.strSqlFetchAnswerEmployees(), P());
             DataTable dtA = await sqlHelper.QueryTable(AnswerStrSQL.strSqlFetchAnswerValues(), P());
+            DataTable dtSch = await sqlHelper.QueryTable(AnswerStrSQL.strSqlFetchAnswerSchedules(), 
+                            new List<SqlParameter> { new("@p1", SqlDbType.Int) { Value = eventId } });
 
             // จัดกลุ่มคำตอบตามรหัสพนักงาน -> { QUESTION_ID: ANSWER }
             var answerMap = dtA.AsEnumerable()
@@ -61,6 +65,14 @@ namespace YTMT_GIFT.Component
                     Id   = r.Field<int>("ID"),
                     No   = Convert.ToInt32(r["QUESTION_NO"]),
                     Text = r.Field<string?>("QUESTION")
+                }).ToList(),
+
+                Schedules = dtSch.AsEnumerable().Select(r => new AnswerScheduleModel
+                {
+                    Shift     = r["SHIFT"]?.ToString(),
+                    Date      = r["SCHEDULE_DATE"]?.ToString(),
+                    StartTime = r["START_TIME"] == DBNull.Value ? null : r["START_TIME"].ToString(),
+                    EndTime   = r["END_TIME"] == DBNull.Value ? null : r["END_TIME"].ToString()
                 }).ToList(),
 
                 Rows = dtE.AsEnumerable().Select(r =>
@@ -385,28 +397,41 @@ namespace YTMT_GIFT.Component
         public static string strSqlFetchAnswerQuestions()
         {
             return @"
-        SELECT ID, QUESTION_NO, QUESTION
-        FROM dbo.GIFT_HR_EVENT_QUESTION
-        WHERE EVENT_ID = @p1 AND FLAG = 1
-        ORDER BY QUESTION_NO;";
+            SELECT ID, QUESTION_NO, QUESTION
+            FROM dbo.GIFT_HR_EVENT_QUESTION
+            WHERE EVENT_ID = @p1 AND FLAG = 1
+            ORDER BY QUESTION_NO;";
         }
 
         public static string strSqlFetchAnswerEmployees()
         {
             return @"
-        SELECT D.EMPID, EI.EMP_NAME, D.SHIFT_NEW, ISNULL(D.STATUS_GIFT, 1) AS STATUS_GIFT
-        FROM dbo.GIFT_HR_EVENT_DETAIL D
-        LEFT JOIN dbo.HR_HBD_EMPLOYEE_INFO EI ON EI.EMP_ID = D.EMPID
-        WHERE D.EVENT_ID = @p1 AND D.DELETE_DATE IS NULL
-        ORDER BY D.EMPID;";
+            SELECT D.EMPID, EI.EMP_NAME, D.SHIFT_NEW, ISNULL(D.STATUS_GIFT, 1) AS STATUS_GIFT
+            FROM dbo.GIFT_HR_EVENT_DETAIL D
+            LEFT JOIN dbo.HR_HBD_EMPLOYEE_INFO EI ON EI.EMP_ID = D.EMPID
+            WHERE D.EVENT_ID = @p1 AND D.DELETE_DATE IS NULL
+            ORDER BY D.EMPID;";
         }
 
         public static string strSqlFetchAnswerValues()
         {
             return @"
-        SELECT EMP_ID, QUESTION_ID, ANSWER
-        FROM dbo.GIFT_HR_EVENT_ANSWER
-        WHERE EVENT_ID = @p1;";
+            SELECT EMP_ID, QUESTION_ID, ANSWER
+            FROM dbo.GIFT_HR_EVENT_ANSWER
+            WHERE EVENT_ID = @p1;";
+        }
+
+        public static string strSqlFetchAnswerSchedules()
+        {
+            return @"
+                SELECT CASE S.SHIFT_WORK WHEN 1 THEN 'DAY' WHEN 2 THEN 'A' WHEN 3 THEN 'B' WHEN 4 THEN 'C' END AS SHIFT,
+                    CONVERT(VARCHAR(10), S.SCHEDULE_DATE, 23) AS SCHEDULE_DATE,
+                    CONVERT(VARCHAR(5), S.START_TIME, 108)    AS START_TIME,
+                    CONVERT(VARCHAR(5), S.END_TIME, 108)      AS END_TIME
+                FROM dbo.GIFT_HR_EVENT_SCHEDULE S
+                WHERE S.EVENT_ID = @p1
+                AND S.DELETE_DATE IS NULL
+                ORDER BY S.SHIFT_WORK;";
         }
     
     }

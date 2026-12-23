@@ -20,3 +20,29 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+#btnSyncStaff {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--aqua-splash, #85ced1), var(--aqua-dark, #4fa3a7));
+    color: #fff;
+    font-family: var(--app-font, inherit);
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(60, 143, 147, .25);
+    transition: transform .15s, box-shadow .15s, opacity .15s, filter .15s;
+}
+#btnSyncStaff:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(60, 143, 147, .35);
+    filter: brightness(1.05);
+}
+#btnSyncStaff:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(60, 143, 147, .25);
+}

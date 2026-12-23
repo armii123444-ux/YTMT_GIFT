@@ -41,11 +41,6 @@
                     </a>
                 </li>
                 <li>
-                    <a class="app-nav-link" asp-controller="Employee" asp-action="Employee">
-                        <span class="app-nav-icon">👥</span> รายชื่อพนักงาน
-                    </a>
-                </li>
-                <li>
                     <a class="app-nav-link" asp-controller="Report" asp-action="Report">
                         <span class="app-nav-icon">📊</span> รายงาน
                     </a>
@@ -62,8 +57,14 @@
                                 <span class="app-nav-icon">🔐</span> ระบบจัดการผู้ใช้
                             </a>
                         </li>
+                         <li>
+                            <a class="app-nav-link" asp-controller="Employee" asp-action="Employee">
+                                <span class="app-nav-icon">👥</span> รายชื่อพนักงาน
+                            </a>
+                        </li>
+
                         <li>
-                            <a class="app-nav-link" asp-controller="Logs" asp-action="Logs">
+                            <a class="app-nav-link" asp-controller="Home" asp-action="Logs">
                                 <span class="app-nav-icon">📝</span> รายงานการใช้งานระบบ
                             </a>
                         </li>
@@ -77,6 +78,7 @@
             </ul>
 
             <div class="app-nav-user">
+                <button type="button" class="act-btn" id="btnSyncStaff">🔄 เชื่อมต่อสมาชิก</button>
                 <span class="app-user-name" title="@displayName">
                     <span class="app-user-icon">👤</span> @displayName
                 </span>

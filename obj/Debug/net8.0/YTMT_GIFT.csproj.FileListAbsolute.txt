@@ -161,3 +161,4 @@ C:\Users\rp26013\Desktop\Project_arm\YTMT_GIFT\bin\Debug\net8.0\System.Drawing.C
 C:\Users\rp26013\Desktop\Project_arm\YTMT_GIFT\bin\Debug\net8.0\runtimes\win\lib\net6.0\Microsoft.Win32.SystemEvents.dll
 C:\Users\rp26013\Desktop\Project_arm\YTMT_GIFT\bin\Debug\net8.0\runtimes\unix\lib\net6.0\System.Drawing.Common.dll
 C:\Users\rp26013\Desktop\Project_arm\YTMT_GIFT\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Drawing.Common.dll
+C:\Users\rp26013\Desktop\Project_arm\YTMT_GIFT\obj\Debug\net8.0\YTMT_GIFT.sourcelink.json
