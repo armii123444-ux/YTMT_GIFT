@@ -1,10 +1,10 @@
-wwwroot\js\site.js
+wwwroot\css\answer.css
 wwwroot\css\app.css
 wwwroot\js\page\employee.js
 wwwroot\css\login.css
 wwwroot\css\site.css
 wwwroot\favicon.ico
-wwwroot\css\answer.css
+wwwroot\js\page\logs.js
 wwwroot\css\employee.css
 wwwroot\css\activity.css
 wwwroot\js\page\login.js
@@ -120,7 +120,9 @@ wwwroot\lib\printJS\print.js
 wwwroot\lib\printJS\print.min.js
 wwwroot\lib\printJS\printInvoice.js
 wwwroot\lib\sweetalert\sweetalert2.all.min.js
-wwwroot\css\report.css
-wwwroot\js\page\activity.js
 wwwroot\js\page\answer.js
+wwwroot\js\page\activity.js
+wwwroot\css\report.css
+wwwroot\css\logs.css
 wwwroot\js\page\report.js
+wwwroot\js\site.js

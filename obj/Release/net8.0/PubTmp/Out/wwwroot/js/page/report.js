@@ -14,61 +14,48 @@
     const modal = { eventId: '', shift: '', status: 'received', keyword: '' };
 
     // ===== ข้อมูล =====
-    // TODO: เปลี่ยนเป็นเรียก API จริง
+    // [{ id, name }]
     async function loadEvents(year, month) {
-        return [
-            { id: 2, name: 'ของขวัญปีใหม่ 2570' },
-            { id: 1, name: 'Test Gift' },
-            { id: 3, name: 'วันเกิดพนักงาน' }
-        ];
+        return await $.ajax({ url: BASE_URL + 'api/report/events', type: 'GET', data: { year, month }, cache: false });
     }
 
-    // TODO: เปลี่ยนเป็นเรียก API จริง ให้คืนค่าเป็นรูปแบบเดียวกับ mock
+    // { events: [{ id, name, recDate, schedules: { DAY, A, B, C } }],
+    //   rows:   [{ eventId, eventName, empId, name, dept, shift, received, receivedAt }] }
     async function loadData(year, month, eventId) {
-        const depts = ['Production', 'QC', 'Warehouse', 'Maintenance', 'HR', 'IT'];
-        const plan = {
-            2: { name: 'ของขวัญปีใหม่ 2570', DAY: [60, 52], A: [48, 30], B: [45, 41], C: [40, 18] },
-            1: { name: 'Test Gift',          DAY: [20, 20], A: [15, 9],  B: [12, 12], C: [10, 4] },
-            3: { name: 'วันเกิดพนักงาน',      DAY: [8, 5] }
-        };
-        const list = [];
-        let n = 1;
-        Object.entries(plan).forEach(([id, p]) => {
-            SHIFTS.forEach(s => {
-                const [total, got] = p[s.key] || [0, 0];
-                for (let i = 0; i < total; i++, n++) {
-                    list.push({
-                        eventId: Number(id), eventName: p.name,
-                        empId: 'RP' + String(26000 + n).padStart(5, '0'),
-                        name: `พนักงาน ทดสอบ ${n}`,
-                        dept: depts[n % depts.length],
-                        shift: s.key,
-                        received: i < got,
-                        receivedAt: i < got ? `2026-12-20T${String(8 + (i % 10)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:00` : null
-                    });
-                }
-            });
-        });
-        return list.filter(r => !eventId || r.eventId === Number(eventId));
+        return await $.ajax({ url: BASE_URL + 'api/report/data', type: 'GET', data: { year, month, eventId }, cache: false });
     }
 
     // ===== คำนวณ =====
     const count = list => {
-        const received = list.filter(r => r.received).length;
-        return { total: list.length, received, remain: list.length - received };
+        const c = { total: list.length, received: 0, pending: 0, unreg: 0 };
+        list.forEach(r => {
+            if (r.status === 2) c.received++;
+            else if (r.status === 1) c.pending++;
+            else c.unreg++;
+        });
+        c.remain = c.total - c.received;
+        return c;
     };
 
-    function summarize(list) {
-        const map = new Map();
-        list.forEach(r => {
-            if (!map.has(r.eventId)) map.set(r.eventId, { id: r.eventId, name: r.eventName, rows: [] });
-            map.get(r.eventId).rows.push(r);
+    const STATUS_FILTER = {
+        all:      () => true,
+        received: r => r.status === 2,
+        pending:  r => r.status === 1,
+        unreg:    r => r.status === 0
+    };
+
+    function summarize(eventList, list) {
+        return eventList.map(ev => {
+            const evRows = list.filter(r => r.eventId === ev.id);
+            return {
+                id: ev.id,
+                name: ev.name,
+                schedules: ev.schedules || {},
+                rows: evRows,
+                all: count(evRows),
+                byShift: Object.fromEntries(SHIFTS.map(s => [s.key, count(evRows.filter(r => shiftOf(r.shift) === s))]))
+            };
         });
-        return [...map.values()].map(e => ({
-            ...e,
-            all: count(e.rows),
-            byShift: Object.fromEntries(SHIFTS.map(s => [s.key, count(e.rows.filter(r => shiftOf(r.shift) === s))]))
-        }));
     }
 
     const filterRows = (eventId, shift) => rows.filter(r =>
@@ -80,66 +67,147 @@
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmtTime = iso => new Date(iso).toLocaleString('th-TH',
         { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const fmtDay = d => new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+    const dateTag = d => d ? `<span class="rpt-cell-date" title="วันแจกของ">📅 ${fmtDay(d)}</span>` : '';
 
-    // ช่องตัวเลขในตาราง: "รับแล้ว / ทั้งหมด" + ป้ายคงเหลือ (กดได้ทั้งคู่)
-    function cell(c, eventId, shift) {
-        if (!c.total) return '<span class="rpt-dash">-</span>';
+    // ช่องตัวเลขในตาราง: "รับแล้ว / ทั้งหมด" + ป้ายคงเหลือ (กดได้ทั้งคู่) + วันแจกของของกะ
+    function cell(c, eventId, shift, date) {
+        if (!c.total) return `<div class="rpt-cell"><span class="rpt-dash">-</span>${dateTag(date)}</div>`;
         const data = `data-event="${eventId}" data-shift="${shift}"`;
-        const remain = c.remain
-            ? `<button type="button" class="rpt-link rpt-link--remain" ${data} data-status="remain">เหลือ ${fmt(c.remain)}</button>`
-            : `<button type="button" class="rpt-link rpt-link--done" ${data} data-status="received">✔ ครบ</button>`;
+        const link = (status, cls, text, title) =>
+            `<button type="button" class="rpt-link ${cls}" ${data} data-status="${status}" title="${title}">${text}</button>`;
+        const tags = c.remain
+            ? [c.pending ? link('pending', 'rpt-link--remain', `⏳ ${fmt(c.pending)}`, 'ลงทะเบียนแล้ว ยังไม่รับ') : '',
+               c.unreg ? link('unreg', 'rpt-link--unreg', `❌ ${fmt(c.unreg)}`, 'ยังไม่ลงทะเบียน') : ''].join('')
+            : link('received', 'rpt-link--done', '✔ ครบ', 'รับครบทุกคน');
         return `<div class="rpt-cell">
             <span class="rpt-cell-main">
-                <button type="button" class="rpt-link rpt-link--received" ${data} data-status="received"
-                        title="ดูรายชื่อคนที่รับแล้ว">${fmt(c.received)}</button>
-                <span class="rpt-of">/ ${fmt(c.total)}</span>
+                ${link('received', 'rpt-link--received', fmt(c.received), 'ดูรายชื่อคนที่รับแล้ว')}
+                ${link('all', 'rpt-of', '/ ' + fmt(c.total), 'ดูรายชื่อทั้งหมด')}
             </span>
             <span class="rpt-mini-bar"><span style="width:${pct(c.received, c.total)}%"></span></span>
-            ${remain}
+            <span class="rpt-cell-tags">${tags}</span>
+            ${dateTag(date)}
         </div>`;
     }
 
     // ===== Render =====
     function renderStats() {
         const c = count(rows);
-        $('#statTotal').text(fmt(c.total));
+        // $('#statTotal').text(fmt(c.total));
         $('#statReceived').text(fmt(c.received));
-        $('#statRemain').text(fmt(c.remain));
+        $('#statRemain').text(fmt(c.pending));
         $('#statPercent').text(pct(c.received, c.total) + '%');
+        $('#statUnreg').text(fmt(c.unreg));
+        
+        const evCount = new Set(rows.map(r => r.eventId)).size;
+        const empCount = new Set(rows.map(r => String(r.empId ?? '').trim())).size;
+        $('#statTotalLabel').text(evCount > 1 ? 'สิทธิ์ทั้งหมด' : 'พนักงานทั้งหมด');
+        $('#statTotal').text(fmt(empCount));
+        $('#statTotalSub').text(evCount > 1 ? `ยอดสิทธิ์รวม ${fmt(c.total)} สิทธิ์ (จาก ${fmt(evCount)} กิจกรรม)` : '');
     }
+
+    // แปลง #rrggbb เป็นสีจาง ใช้กับส่วน "ยังไม่รับ"
+    const fade = (hex, a) => {
+        const n = parseInt(hex.slice(1), 16);
+        return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    };
+
+    // ตัดชื่อกิจกรรมยาว ๆ เป็นหลายบรรทัด เพื่อไม่ให้ป้ายแกน X ทับกัน
+    const wrapLabel = (text, max = 18) => {
+        const lines = [];
+        String(text ?? '').split(' ').forEach(w => {
+            const last = lines[lines.length - 1];
+            if (last !== undefined && (last + ' ' + w).length <= max) lines[lines.length - 1] = last + ' ' + w;
+            else lines.push(w);
+        });
+        return lines;
+    };
 
     function renderChart() {
         $('#rptChartEmpty').prop('hidden', events.length > 0);
         if (chart) chart.destroy();
+
+        const PARTS = [
+            { part: 'received', suffix: '',                  bg: c => c,             extra: {} },
+            { part: 'pending',  suffix: ' (ยังไม่รับ)',       bg: c => fade(c, 0.45), extra: {} },
+            { part: 'unreg',    suffix: ' (ยังไม่ลงทะเบียน)', bg: c => fade(c, 0.12),
+              extra: { borderWidth: 1.5, borderDash: [4, 3], borderRadius: { topLeft: 6, topRight: 6 }, borderSkipped: 'bottom' } }
+        ];
+
+        // แต่ละกะมี 2 dataset ซ้อนกันในแท่งเดียว (stack = key ของกะ): รับแล้ว (สีเข้ม) + ยังไม่รับ (สีจาง)
+         const datasets = SHIFTS.flatMap(s => PARTS.map(p => ({
+            label: s.label + p.suffix, shiftKey: s.key, part: p.part, stack: s.key,
+            data: events.map(e => e.byShift[s.key][p.part]),
+            backgroundColor: p.bg(s.color), borderColor: s.color, borderWidth: 0,
+            maxBarThickness: 48,
+            ...p.extra
+        })));
+
         chart = new Chart(document.getElementById('rptChart'), {
             type: 'bar',
-            data: {
-                labels: events.map(e => e.name),
-                datasets: SHIFTS.map(s => ({
-                    label: s.label,
-                    data: events.map(e => e.byShift[s.key].received),
-                    backgroundColor: s.color,
-                    borderRadius: 6,
-                    maxBarThickness: 48
-                }))
-            },
+            data: { labels: events.map(e => wrapLabel(e.name)), datasets },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: { mode: 'nearest', intersect: true },
                 plugins: {
-                    legend: { position: 'bottom', labels: { usePointStyle: true } },
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            // แสดง legend กะละ 1 อัน + คำอธิบายสีจาง 1 อัน
+                            generateLabels: c => [
+                                ...SHIFTS.map(s => ({
+                                    text: s.label, fillStyle: s.color, strokeStyle: s.color, pointStyle: 'circle',
+                                    hidden: !c.isDatasetVisible(c.data.datasets.findIndex(d => d.shiftKey === s.key)),
+                                    shiftKey: s.key
+                                })),
+                                { text: 'สีกลาง = ยังไม่รับ', fillStyle: 'rgba(150,150,150,0.45)', strokeStyle: '#999',
+                                  pointStyle: 'rect', shiftKey: null },
+                                { text: 'สีจาง = ยังไม่ลงทะเบียน', fillStyle: 'rgba(150,150,150,0.12)', strokeStyle: '#999',
+                                  lineDash: [4, 3], pointStyle: 'rect', shiftKey: null }
+                            ]
+                        },
+                        // กด legend แล้วซ่อน/แสดงทั้ง 2 ส่วนของกะนั้นพร้อมกัน
+                        onClick: (e, item, legend) => {
+                            if (!item.shiftKey) return;
+                            const c = legend.chart;
+                            c.data.datasets.forEach((d, i) => {
+                                if (d.shiftKey === item.shiftKey) c.setDatasetVisibility(i, !c.isDatasetVisible(i));
+                            });
+                            c.update();
+                        }
+                    },
                     tooltip: {
+                        displayColors: false,
+                        padding: 12,
+                        bodySpacing: 6,
                         callbacks: {
+                            // แสดงครบทุกสถานะของกะนั้น ไม่ว่าจะชี้ส่วนไหนของแท่ง
+                            title: items => {
+                                const ds = items[0].dataset;
+                                const sh = SHIFTS.find(s => s.key === ds.shiftKey).label;
+                                return `${events[items[0].dataIndex].name} · ${sh}`;
+                            },
                             label: c => {
-                                const x = events[c.dataIndex].byShift[SHIFTS[c.datasetIndex].key];
-                                return ` ${c.dataset.label}: รับแล้ว ${fmt(x.received)} / ${fmt(x.total)} คน`;
+                                const x = events[c.dataIndex].byShift[c.dataset.shiftKey];
+                                return [
+                                    `✅ รับของแล้ว ${fmt(x.received)} คน`,
+                                    `⏳ ลงทะเบียนแล้ว ยังไม่รับของ ${fmt(x.pending)} คน`,
+                                    `❌ ยังไม่ลงทะเบียน ${fmt(x.unreg)} คน`
+                                ];
+                            },
+                            footer: items => {
+                                const x = events[items[0].dataIndex].byShift[items[0].dataset.shiftKey];
+                                return `รวม ${fmt(x.total)} คน (รับแล้ว ${pct(x.received, x.total)}%)`;
                             }
                         }
                     }
                 },
                 scales: {
-                    x: { grid: { display: false } },
-                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                    x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false } },
+                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
                 }
             }
         });
@@ -160,15 +228,15 @@
 
         $('#rptBody').html(events.map(e => `<tr>
             <td class="rpt-event-name">${esc(e.name)}</td>
-            ${SHIFTS.map(s => `<td class="rpt-center">${cell(e.byShift[s.key], e.id, s.key)}</td>`).join('')}
+            ${SHIFTS.map(s => `<td class="rpt-center">${cell(e.byShift[s.key], e.id, s.key, e.schedules[s.key])}</td>`).join('')}
             <td class="rpt-center">${cell(e.all, e.id, '')}</td>
         </tr>`).join(''));
 
-        $('#rptFoot').html(`<tr>
-            <td>รวมทั้งหมด</td>
-            ${SHIFTS.map(s => `<td class="rpt-center">${cell(count(filterRows('', s.key)), '', s.key)}</td>`).join('')}
-            <td class="rpt-center">${cell(count(rows), '', '')}</td>
-        </tr>`);
+        // $('#rptFoot').html(`<tr>
+        //     <td>รวมทั้งหมด</td>
+        //     ${SHIFTS.map(s => `<td class="rpt-center">${cell(count(filterRows('', s.key)), '', s.key)}</td>`).join('')}
+        //     <td class="rpt-center">${cell(count(rows), '', '')}</td>
+        // </tr>`);
     }
 
     // ===== Modal รายชื่อ =====
@@ -186,21 +254,28 @@
     function renderList() {
         const base = filterRows(modal.eventId, modal.shift);
         const c = count(base);
+        $('#tabAll').text(fmt(c.total));
         $('#tabReceived').text(fmt(c.received));
-        $('#tabRemain').text(fmt(c.remain));
+        $('#tabRemain').text(fmt(c.pending));
+        $('#tabUnreg').text(fmt(c.unreg));
         $('.rpt-modal .rpt-tab').removeClass('is-active')
             .filter(`[data-status="${modal.status}"]`).addClass('is-active');
 
         const kw = modal.keyword.toLowerCase();
         const list = base
-            .filter(r => (modal.status === 'received') === r.received)
+            .filter(STATUS_FILTER[modal.status] || STATUS_FILTER.all)
             .filter(r => !kw || [r.empId, r.name, r.dept].some(v => String(v ?? '').toLowerCase().includes(kw)))
             .sort((a, b) => modal.status === 'received'
                 ? String(a.receivedAt).localeCompare(String(b.receivedAt))
-                : a.empId.localeCompare(b.empId));
+                : (b.status - a.status) || String(a.empId).localeCompare(String(b.empId)));
 
         if (!list.length) {
-            const msg = kw ? 'ไม่พบรายชื่อที่ค้นหา' : (modal.status === 'remain' ? '🎉 รับครบทุกคนแล้ว' : 'ยังไม่มีผู้รับ');
+            const msg = kw ? 'ไม่พบรายชื่อที่ค้นหา' : {
+                all:      'ไม่มีรายชื่อพนักงาน',
+                received: 'ยังไม่มีผู้รับ',
+                pending:  '🎉 ผู้ลงทะเบียนรับครบแล้ว',
+                unreg:    '🎉 ลงทะเบียนครบทุกคนแล้ว'
+            }[modal.status];
             $('#rptListBody').html(`<tr><td class="rpt-table-empty" colspan="6">${msg}</td></tr>`);
         } else {
             $('#rptListBody').html(list.map((r, i) => {
@@ -211,18 +286,26 @@
                     <td>${esc(r.name)}</td>
                     <td>${esc(r.dept)}</td>
                     <td class="rpt-center"><span class="rpt-shift-tag" style="background:${s?.color ?? '#999'}">${esc(s?.label ?? r.shift)}</span></td>
-                    <td>${r.received
-                        ? `<span class="rpt-status rpt-status--received">✅ ${fmtTime(r.receivedAt)}</span>`
-                        : `<span class="rpt-status rpt-status--remain">⏳ ยังไม่รับ</span>`}</td>
+                    <td>${r.status === 2
+                        ? `<span class="rpt-status rpt-status--received">✅ ${r.receivedAt ? fmtTime(r.receivedAt) : 'รับแล้ว'}</span>`
+                        : r.status === 1
+                            ? `<span class="rpt-status rpt-status--remain">⏳ ยังไม่รับ</span>`
+                            : `<span class="rpt-status rpt-status--unreg">❌ ยังไม่ลงทะเบียน</span>`}</td>
                 </tr>`;
             }).join(''));
         }
-        $('#rptListFoot').text(`แสดง ${fmt(list.length)} จาก ${fmt(modal.status === 'received' ? c.received : c.remain)} รายการ`);
+        const totalOfTab = { all: c.total, received: c.received, pending: c.pending, unreg: c.unreg }[modal.status];
+        $('#rptListFoot').text(`แสดง ${fmt(list.length)} จาก ${fmt(totalOfTab)} รายการ`);
     }
 
     // ===== Events =====
     async function fillEvents() {
-        const list = await loadEvents($('#rptYear').val(), $('#rptMonth').val());
+        let list = [];
+        try {
+            list = await loadEvents($('#rptYear').val(), $('#rptMonth').val());
+        } catch (xhr) {
+            Swal.fire({ icon: 'error', title: 'โหลดรายการกิจกรรมไม่สำเร็จ', text: xhr.responseJSON?.message || xhr.statusText || 'เกิดข้อผิดพลาด' });
+        }
         $('#rptEvent').html('<option value="">ทั้งหมด</option>' +
             list.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join(''));
     }
@@ -230,14 +313,20 @@
     async function search() {
         Swal.fire({ title: 'กำลังโหลดข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         try {
-            rows = await loadData($('#rptYear').val(), $('#rptMonth').val(), $('#rptEvent').val());
-            events = summarize(rows);
+            const data = await loadData($('#rptYear').val(), $('#rptMonth').val(), $('#rptEvent').val());
+            rows = (data.rows || []).map(r => ({ ...r, status: Number(r.status) || 0 }));
+            events = summarize(data.events || [], rows);
             renderStats();
             renderChart();
             renderTable();
             Swal.close();
         } catch (err) {
-            Swal.fire({ icon: 'error', title: 'ผิดพลาด', text: 'โหลดข้อมูลรายงานไม่สำเร็จ' });
+            console.error(err);
+            const msg = err?.responseJSON?.message
+                || err?.message
+                || (err?.status !== undefined ? `HTTP ${err.status} ${err.statusText || ''}` : '')
+                || 'เกิดข้อผิดพลาด';
+            Swal.fire({ icon: 'error', title: 'โหลดข้อมูลรายงานไม่สำเร็จ', text: msg });
         }
     }
 

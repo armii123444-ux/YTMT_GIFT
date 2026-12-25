@@ -49,6 +49,7 @@ $(document).ready(function () {
 
         // ===== 1. ข้อมูลกิจกรรม =====
         const eventName       = $('#EVENT_NAME').val().trim();
+        const eventNameEN       = $('#EVENT_NAME_EN').val().trim();
         const eventAdditional = $('#EVENT_ADDITIONAL').is(':checked'); // true / false
         const promiseSizeDigits = eventAdditional ? (parseInt($('#PROMISE_SIZE_DIGITS').val(), 10) || 0) : null;
 
@@ -79,6 +80,7 @@ $(document).ready(function () {
         // ===== 4. ตรวจสอบข้อมูล =====
         const errors = [];
         if (!eventName) errors.push('กรุณากรอกชื่อกิจกรรม');
+        if (!eventNameEN) errors.push('กรุณากรอกชื่อกิจกรรม (ภาษาอังกฤษ)');
 
         schedules.forEach(s => {
             if (!s.SCHEDULE_DATE) errors.push(`กรุณาเลือกวันที่ของกะ ${s.SHIFT_NAME}`);
@@ -105,6 +107,7 @@ $(document).ready(function () {
         // ===== 5. รวมเป็น object (ไว้ดูโครงสร้าง) =====
         const payload = {
             EVENT_NAME:       eventName,
+            EVENT_NAME_EN:    eventNameEN,
             EVENT_ADDITIONAL: eventAdditional,
             REC_BY:           getCookie('PRO_USERNAME') ?? '',
             Schedules:        schedules.map(({ SHIFT_WORK, SCHEDULE_DATE,START_TIME, END_TIME }) => ({ SHIFT_WORK, SCHEDULE_DATE, START_TIME, END_TIME })),
@@ -121,6 +124,7 @@ $(document).ready(function () {
         }
 
         formData.append('EVENT_NAME', payload.EVENT_NAME);
+        formData.append('EVENT_NAME_EN', payload.EVENT_NAME_EN);
         formData.append('EVENT_ADDITIONAL', payload.EVENT_ADDITIONAL);
         if (eventAdditional) formData.append('PROMISE_SIZE_DIGITS', promiseSizeDigits);
         formData.append('REC_BY', payload.REC_BY);
@@ -297,10 +301,12 @@ $(document).ready(function () {
     let MAX_QUESTIONS = 4; 
     // โหลดจำนวนคำถามสูงสุดจาก config
     AppConfig.load().then(function () {
-        MAX_QUESTIONS = AppConfig.getInt('QUESTION_LIMITP', MAX_QUESTIONS);
+        MAX_QUESTIONS = AppConfig.getInt('QUESTION_LIMIT', MAX_QUESTIONS);
         $('#questionList .act-q-empty').text(`ยังไม่มีคำถาม กด "เพิ่มคำถาม" เพื่อสร้าง (สูงสุด ${MAX_QUESTIONS} ข้อ)`);
         refreshQuestions();
     });
+
+    console.log('MAX_QUESTIONS:', MAX_QUESTIONS);
 
     // ===== QR Code =====
     const QR_IMAGE_URL = BASE_URL + 'api/activity/qrcode/';
@@ -428,7 +434,7 @@ $(document).ready(function () {
                 a.updatE_BY,
                 formatDate(a.reC_DATE),
                 formatDate(a.updatE_DATE),
-                a.evenT_ADDITIONAL ? 'ใช่' : 'ไม่ใช่'
+                a.evenT_ADDITIONAL ? "1" : "0"
             ].join(' ').toLowerCase();
             return words.every(w => text.includes(w));
         });
@@ -456,19 +462,29 @@ $(document).ready(function () {
             callback: function (dataOfPage, pagination) {
                 $tbody.empty();
                 dataOfPage.forEach(function (a, index) {
+
+                    const isAdditional =
+                            a.evenT_ADDITIONAL === "1" ||
+                            a.evenT_ADDITIONAL === 1 ||
+                            a.evenT_ADDITIONAL === true;
+
                     const no = (pagination.pageNumber - 1) * pagination.pageSize + index + 1;
-                    const badge = a.evenT_ADDITIONAL
+                    const badge = isAdditional
                         ? '<span class="act-badge act-badge--yes">✔ ใช่</span>'
                         : '<span class="act-badge act-badge--no">✖ ไม่ใช่</span>';
                     const name = escapeHtml(a.evenT_NAME);
+
+                    const formatted = String(name ?? '')
+                                    .replace(/\s*\|\s*(.+)$/, ' ($1)')
+                                    .trim();
 
                     console.log(a);
 
                     $tbody.append(`
                         <tr>
                             <td>${no}</td>
-                            <td class="act-name">${highlight(a.evenT_NAME)}</td>
-                            <td class="act-center">${badge}</td>
+                            <td class="act-name">${highlight(formatted)}</td>
+                            <td hidden class="act-center">${badge}</td>
                             <td>${escapeHtml(a.reC_NAME)}</td>
                             <td>${formatDate(a.reC_DATE)}</td>
                             <td>${escapeHtml(a.updatE_NAME)}</td>
@@ -508,7 +524,17 @@ $(document).ready(function () {
     }
 
     async function fillForm(d) {
-        $('#EVENT_NAME').val(d.eventName);
+        const rawEventName = String(d.eventName ?? '');
+        const parts = rawEventName.split('|');
+
+        const thName = (parts[0] ?? '').trim();
+        // ถ้ามีส่วนหลัง | ให้ใช้ค่าที่ split ได้ ถ้าไม่มีให้ fallback เป็น d.eventNameEn (ถ้ามี) หรือค่าว่าง
+        const enName = parts.length > 1
+        ? parts.slice(1).join('|').trim()
+        : String(d.eventNameEn ?? '').trim();
+
+        $('#EVENT_NAME').val(thName);
+        $('#EVENT_NAME_EN').val(enName);
         $('#EVENT_ADDITIONAL').prop('checked', !!d.eventAdditional);
         togglePromiseSize();
         $('#PROMISE_SIZE_DIGITS').val(d.promise ? d.promise.sizeDigits : 100);

@@ -147,7 +147,7 @@
 /* การ์ดสรุป */
 .rpt-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -321,6 +321,8 @@
 .rpt-tab--remain .rpt-badge { background: var(--coral); }
 .rpt-tab--received.is-active { color: var(--aqua-darker); }
 .rpt-tab--remain.is-active   { color: #c2410c; }
+.rpt-tab--all .rpt-badge    { background: var(--gold); }
+.rpt-tab--all.is-active      { color: #b7791f; }
 
 /* ตารางสรุป: ช่องตัวเลขกดได้ */
 .rpt-legend {
@@ -527,6 +529,55 @@
   font-size: 13px;
   color: var(--text-muted);
 }
+
+/* วันแจกของของแต่ละกะ (ใต้ตัวเลขในตาราง) */
+.rpt-cell-date {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+
+/* ===== สถานะ "ยังไม่ลงทะเบียน" ===== */
+.rpt-stat--gray { border-left-color: #9ca3af; }
+.rpt-legend-item--unreg::before { background: #9ca3af; }
+
+.rpt-tab--unreg .rpt-badge { background: #9ca3af; }
+.rpt-tab--unreg.is-active  { color: #4b5563; }
+
+.rpt-cell-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.rpt-link--unreg {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+  background: #f1f2f4;
+  border-radius: 20px;
+}
+.rpt-link--unreg:hover { color: var(--white); background: #9ca3af; }
+
+button.rpt-of { padding: 0 2px; }
+button.rpt-of:hover { color: var(--aqua-darker); text-decoration: underline; }
+
+.rpt-status--unreg { color: #4b5563; background: #f1f2f4; }
+
+@media (max-width: 1200px) {
+  .rpt-stats { grid-template-columns: repeat(3, 1fr); }
+}
+
+.rpt-stat-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.rpt-stat-sub:empty { display: none; }
 
 /* Responsive */
 @media (max-width: 992px) {

@@ -1,11 +1,20 @@
 (function () {
+
+        // ลำดับและสีของกะ (ให้ตรงกับหน้า Report)
+    const SHIFTS = [
+        { key: 'DAY', label: 'Day',  color: '#4fa3a7' },
+        { key: 'A',   label: 'กะ A', color: '#f5b942' },
+        { key: 'B',   label: 'กะ B', color: '#ff8a80' },
+        { key: 'C',   label: 'กะ C', color: '#9b8ce0' }
+    ];
+    const shiftOf = k => SHIFTS.find(s => s.key === String(k ?? '').trim().toUpperCase());
+
     const STATUS = {
         1: { text: 'ยังไม่รับของ', icon: '⏳', cls: 'ans-status--wait' },
         2: { text: 'รับของแล้ว',   icon: '✅', cls: 'ans-status--done' }
     };
-
     let eventList = [];
-    const detail = { event: null, questions: [], rows: [], status: '', keyword: '' };
+    const detail = { event: null, questions: [], schedules: [], rows: [], status: '', shift: '', keyword: '' };
 
     // ===== ข้อมูล (mock) =====
     // TODO: เปลี่ยนเป็น $.get('/Answer/GetEvents')
@@ -25,7 +34,9 @@
     }
 
     // TODO: เปลี่ยนเป็น $.get('/Answer/GetDetail', { eventId })
-    // รูปแบบ: { questions: [{ id, no, text, required }], rows: [{ empId, empName, status, answers: { [questionId]: 'คำตอบ' } }] }
+    // รูปแบบ: { questions: [{ id, no, text }],
+    //          schedules: [{ shift: 'DAY', date: '2026-12-20', startTime: '08:00', endTime: '17:00' }],
+    //          rows: [{ empId, empName, shiftNew, status, answers: { [questionId]: 'คำตอบ' } }] }
     async function loadDetail(eventId) {
         return await $.ajax({ url: BASE_URL + 'api/answer/detail', type: 'GET', data: { eventId }, cache: false });
     }
@@ -34,6 +45,12 @@
     const fmt = n => (n || 0).toLocaleString('th-TH');
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmtDate = d => d ? new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+    const fmtDay = d => new Date(d).toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' });
+    const shiftTag = k => {
+        const s = shiftOf(k);
+        return s ? `<span class="ans-shift-tag" style="background:${s.color}">${s.label}</span>`
+                 : `<span class="ans-no-answer">${esc(k) || '—'}</span>`;
+    };
 
     // ===== ตารางกิจกรรม =====
     function renderEvents() {
@@ -77,7 +94,10 @@
         Swal.fire({ title: 'กำลังโหลดข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         try {
             const data = await loadDetail(eventId);
-            Object.assign(detail, { event: ev, questions: data.questions, rows: data.rows, status: '', keyword: '' });
+            Object.assign(detail, {
+                event: ev, questions: data.questions || [], schedules: data.schedules || [], rows: data.rows || [],
+                status: '', shift: '', keyword: ''
+            });
             Swal.close();
         }catch (xhr) {
             Swal.fire({ icon: 'error', title: 'โหลดคำตอบไม่สำเร็จ', text: xhr.responseJSON?.message || xhr.statusText || 'เกิดข้อผิดพลาด' });
@@ -96,6 +116,7 @@
             <th class="ans-center">#</th>
             <th class="ans-col-sticky">รหัสพนักงาน</th>
             <th>ชื่อ - นามสกุล</th>
+            <th class="ans-center">กะ</th>
             <th class="ans-center">สถานะ</th>
             ${detail.questions.map(q => `<th class="ans-col-q" title="${esc(q.text)}"><span class="ans-q-head"><span class="ans-q-no">Q${q.no}</span>${esc(q.text)}</span></th>`).join('')}
         </tr>`);
@@ -104,8 +125,26 @@
         bootstrap.Modal.getOrCreateInstance(document.getElementById('ansDetailModal')).show();
     }
 
+    // แถบตารางวันแจกของแต่ละกะ + จำนวนคนรับแล้ว/ลงทะเบียน (กดเพื่อกรองตามกะ)
+    function renderSchedules() {
+        const sch = Object.fromEntries(detail.schedules.map(x => [String(x.shift).toUpperCase(), x]));
+        $('#ansSchedules').html(SHIFTS.map(s => {
+            const x = sch[s.key];
+            const rows = detail.rows.filter(r => shiftOf(r.shiftNew) === s);
+            const done = rows.filter(r => r.status === 2).length;
+            const time = x?.startTime ? `🕘 ${esc(x.startTime)}${x.endTime ? ' - ' + esc(x.endTime) : ''} น.` : '';
+            return `<button type="button" class="ans-sch ${detail.shift === s.key ? 'is-active' : ''} ${x ? '' : 'is-none'}"
+                            data-shift="${s.key}" style="--shift:${s.color}" title="กดเพื่อกรองเฉพาะ ${s.label}">
+                <span class="ans-sch-head">${shiftTag(s.key)}<span class="ans-sch-count">✅ ${fmt(done)} / ${fmt(rows.length)}</span></span>
+                <span class="ans-sch-date">${x?.date ? '📅 ' + fmtDay(x.date) : 'ไม่มีรอบแจก'}</span>
+                ${time ? `<span class="ans-sch-time">${time}</span>` : ''}
+            </button>`;
+        }).join(''));
+    }
+
     function renderDetail() {
-        const all = detail.rows;
+        renderSchedules();
+        const all = detail.shift ? detail.rows.filter(r => shiftOf(r.shiftNew)?.key === detail.shift) : detail.rows;
         $('#ansCntAll').text(fmt(all.length));
         $('#ansCntWait').text(fmt(all.filter(r => r.status === 1).length));
         $('#ansCntDone').text(fmt(all.filter(r => r.status === 2).length));
@@ -114,9 +153,10 @@
         const kw = detail.keyword.toLowerCase();
         const list = all
             .filter(r => !detail.status || r.status === Number(detail.status))
-            .filter(r => !kw || [r.empId, r.empName, ...Object.values(r.answers)].some(v => String(v ?? '').toLowerCase().includes(kw)));
+            .filter(r => !kw || [r.empId, r.empName, shiftOf(r.shiftNew)?.label ?? r.shiftNew, ...Object.values(r.answers || {})]
+                .some(v => String(v ?? '').toLowerCase().includes(kw)));
 
-        const cols = 4 + detail.questions.length;
+        const cols = 5 + detail.questions.length;
         if (!list.length) {
             $('#ansDetailBody').html(`<tr><td class="ans-empty" colspan="${cols}">${kw ? 'ไม่พบข้อมูลที่ค้นหา' : 'ยังไม่มีผู้ลงทะเบียน'}</td></tr>`);
         } else {
@@ -126,9 +166,10 @@
                     <td class="ans-center">${i + 1}</td>
                     <td class="ans-col-sticky ans-emp-id">${esc(r.empId)}</td>
                     <td class="ans-emp-name">${esc(r.empName)}</td>
+                    <td class="ans-center">${shiftTag(r.shiftNew)}</td>
                     <td class="ans-center"><span class="ans-status ${st.cls}">${st.icon} ${st.text}</span></td>
                     ${detail.questions.map(q => {
-                        const a = r.answers[q.id];
+                        const a = (r.answers || {})[q.id];
                         return `<td class="ans-col-q">${a
                             ? `<span class="ans-answer" title="${esc(a)}">${esc(a)}</span>`
                             : '<span class="ans-no-answer">—</span>'}</td>`;
@@ -136,7 +177,8 @@
                 </tr>`;
             }).join(''));
         }
-        $('#ansDetailFoot').text(`แสดง ${fmt(list.length)} จาก ${fmt(all.length)} คน`);
+        const sh = shiftOf(detail.shift);
+        $('#ansDetailFoot').text(`แสดง ${fmt(list.length)} จาก ${fmt(all.length)} คน${sh ? ` (เฉพาะ ${sh.label})` : ''}`);
     }
 
     // ===== Events =====
@@ -146,6 +188,13 @@
 
     $('.ans-modal .ans-tab').on('click', function () {
         detail.status = String($(this).data('status') ?? '');
+        renderDetail();
+    });
+
+    // กดการ์ดกะซ้ำเพื่อยกเลิกการกรอง
+    $(document).on('click', '#ansSchedules .ans-sch', function () {
+        const key = String($(this).data('shift'));
+        detail.shift = detail.shift === key ? '' : key;
         renderDetail();
     });
 

@@ -38,7 +38,7 @@
                     <tr>
                         <th>ลำดับ</th>
                         <th>ชื่อกิจกรรม</th>
-                        <th class="act-center">คำมั่นสัญญา</th>
+                        <th class="act-center" hidden>คำมั่นสัญญา</th>
                         <th>สร้างโดย</th>
                         <th>วันที่สร้าง</th>
                         <th>แก้ไขโดย</th>
@@ -47,36 +47,7 @@
                     </tr>
                 </thead>
                 <tbody id="activity-tbody">
-                    <tr>
-                        <td>1</td>
-                        <td class="act-name">Test Gift</td>
-                        <td class="act-center"><span class="act-badge act-badge--yes">✔ ใช่</span></td>
-                        <td>SYSADMIN</td>
-                        <td>17/12/2026 10:08</td>
-                        <td>SYSADMIN</td>
-                        <td>17/12/2026 10:08</td>
-                        <td class="act-center">
-                            <div class="act-actions">
-                                <button type="button" class="act-icon-btn act-icon-btn--edit" title="แก้ไข">✏️</button>
-                                <button type="button" class="act-icon-btn act-icon-btn--delete" title="ลบ">🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td class="act-name">ตัวอย่าง: ของขวัญปีใหม่</td>
-                        <td class="act-center"><span class="act-badge act-badge--no">✖ ไม่ใช่</span></td>
-                        <td>SYSADMIN</td>
-                        <td>17/12/2026 11:30</td>
-                        <td>SYSADMIN</td>
-                        <td>17/12/2026 11:30</td>
-                        <td class="act-center">
-                            <div class="act-actions">
-                                <button type="button" class="act-icon-btn act-icon-btn--edit" title="แก้ไข">✏️</button>
-                                <button type="button" class="act-icon-btn act-icon-btn--delete" title="ลบ">🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
+                    
                 </tbody>
             </table>
         </div>
@@ -88,7 +59,7 @@
 </section>
 
 <!-- Modal สร้างกิจกรรม -->
-<div class="modal fade act-modal" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
+<div class="modal fade act-modal" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header act-modal-header">
@@ -103,7 +74,12 @@
                     <div class="act-form-grid">
                         <div class="act-field act-field--full">
                             <label for="EVENT_NAME">ชื่อกิจกรรม <span class="act-required">*</span></label>
-                            <input type="text" id="EVENT_NAME" name="EVENT_NAME" placeholder="เช่น ของขวัญปีใหม่ 2027" maxlength="200" required />
+                            <input type="text" id="EVENT_NAME" name="EVENT_NAME" placeholder="เช่น ของขวัญปีใหม่ 2027" required />
+                        </div>
+
+                         <div class="act-field act-field--full">
+                            <label for="EVENT_NAME_EN">ชื่อกิจกรรม (ภาษาอังกฤษ) <span class="act-required">*</span></label>
+                            <input type="text" id="EVENT_NAME_EN" name="EVENT_NAME_EN" placeholder="2027 New Year gift" required />
                         </div>
 
                        <div class="act-field act-field--full">
@@ -113,14 +89,14 @@
                             </div>
                         </div>
                         <div class="act-field act-field--full">
-                            <label class="act-check">
+                            @* <label class="act-check">
                                 <input type="checkbox" id="EVENT_ADDITIONAL" name="EVENT_ADDITIONAL" value="" />
                                 <span class="act-check-box" aria-hidden="true"></span>
                                 <span class="act-check-text">
                                     <strong>เพิ่มคำมั่นสัญญา (Event Additional)</strong>
                                     <small>ติ๊กเพื่อระบุว่ากิจกรรมนี้ เพิ่มคำมั่นสัญญา</small>
                                 </span>
-                            </label>
+                            </label> *@
 
                             <div class="act-promise-size" id="promiseSizeBox" hidden>
                                 <span>จำนวนตัวอักษรสูงสุดของคำมั่นสัญญา</span>

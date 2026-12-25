@@ -60,12 +60,14 @@ const AppConfig = (function () {
                     const k = field(row, 'KEY_STRING');
                     if (k) cache[String(k).toUpperCase()] = field(row, 'KEY_VALUE');
                 });
+
                 return cache;
             }, function (xhr) {
                 console.error('โหลด config ไม่สำเร็จ', xhr);
                 loading = null;
                 return cache;
             });
+
 
         return loading;
     }

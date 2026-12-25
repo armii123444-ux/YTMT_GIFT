@@ -428,7 +428,7 @@ $(document).ready(function () {
                 a.updatE_BY,
                 formatDate(a.reC_DATE),
                 formatDate(a.updatE_DATE),
-                a.evenT_ADDITIONAL ? 'ใช่' : 'ไม่ใช่'
+                a.evenT_ADDITIONAL ? "1" : "0"
             ].join(' ').toLowerCase();
             return words.every(w => text.includes(w));
         });
@@ -456,8 +456,14 @@ $(document).ready(function () {
             callback: function (dataOfPage, pagination) {
                 $tbody.empty();
                 dataOfPage.forEach(function (a, index) {
+
+                    const isAdditional =
+                            a.evenT_ADDITIONAL === "1" ||
+                            a.evenT_ADDITIONAL === 1 ||
+                            a.evenT_ADDITIONAL === true;
+
                     const no = (pagination.pageNumber - 1) * pagination.pageSize + index + 1;
-                    const badge = a.evenT_ADDITIONAL
+                    const badge = isAdditional
                         ? '<span class="act-badge act-badge--yes">✔ ใช่</span>'
                         : '<span class="act-badge act-badge--no">✖ ไม่ใช่</span>';
                     const name = escapeHtml(a.evenT_NAME);

@@ -322,25 +322,25 @@ namespace YTMT_GIFT.Component
                                 {
 
                                     ID = Sql.DataCols(dr, "ID"),
-                                    USERNAME = Sql.DataCols(dr, "USERNAME"),
-                                    PASSWORD = Sql.DataCols(dr, "PASSWORD"),
-                                    NAME = Sql.DataCols(dr, "NAME"),
-                                    E_MAIL = Sql.DataCols(dr, "E_MAIL"),
-                                    DEPT = Sql.DataCols(dr, "DEPT"),
-                                    STAFF_GROUP = Sql.DataCols(dr, "STAFF_GROUP"),
-                                    GROUP_NAME = Sql.DataCols(dr, "GROUP_NAME"),
-                                    GROUP_ID = Sql.DataCols(dr, "GROUP_ID"),
-                                    DETAIL = Sql.DataCols(dr, "DETAIL"),
+                                    USERNAME = Sql.DataCols(dr, "EMP_ID"),
+                                    // PASSWORD = Sql.DataCols(dr, "PASSWORD"),
+                                    NAME = Sql.DataCols(dr, "EMP_NAME"),
+                                    E_MAIL = Sql.DataCols(dr, "EMP_MAIL"),
+                                    DEPT = Sql.DataCols(dr, "DEPT_ID"),
+                                    STAFF_GROUP = Sql.DataCols(dr, "EMP_ROLE"),
+                                    GROUP_NAME = Sql.DataCols(dr, "ROLE_NAME"),
+                                    // GROUP_ID = Sql.DataCols(dr, "EMP_ROLE"),
+                                    // DETAIL = Sql.DataCols(dr, "DETAIL"),
                                     DEPT_NAME = Sql.DataCols(dr, "DEPT_NAME"),
-                                    PERMIS_NAME = Sql.DataCols(dr, "PERMIS_NAME"),
-                                    PERFORM = Sql.DataCols(dr, "PERFORM"),
+                                    // PERMIS_NAME = Sql.DataCols(dr, "PERMIS_NAME"),
+                                    // PERFORM = Sql.DataCols(dr, "PERFORM"),
                                     REC_BY = Sql.DataCols(dr, "REC_BY"),
                                     REC_DATE = Sql.DataCols(dr, "REC_DATE"),
-                                    MODIFY_BY = Sql.DataCols(dr, "MODIFY_BY"),
-                                    MODIFY_DATE = Sql.DataCols(dr, "MODIFY_DATE"),
-                                    LOGON_DATE = Sql.DataCols(dr, "LOGON_DATE"),
-                                    PLANT = Sql.DataCols(dr, "PLANT"),
-                                    PLANT_NAME = Sql.DataCols(dr, "PLANT_NAME"),
+                                    // MODIFY_BY = Sql.DataCols(dr, "MODIFY_BY"),
+                                    // MODIFY_DATE = Sql.DataCols(dr, "MODIFY_DATE"),
+                                    // LOGON_DATE = Sql.DataCols(dr, "LOGON_DATE"),
+                                    // PLANT = Sql.DataCols(dr, "PLANT"),
+                                    // PLANT_NAME = Sql.DataCols(dr, "PLANT_NAME"),
 
                                     //YTMT_ID = Sql.DataCols(dr, "YTMT_ID"),
                                     //STATUS_DEL = Sql.DataCols(dr, "STATUS_DEL")
@@ -401,28 +401,41 @@ namespace YTMT_GIFT.Component
         // }
         public string UserViewByUsername()
         {
-            return @"SELECT T1.ID, T1.USERNAME, 
-                            T1.PASSWORD, 
-                            T1.NAME, 
-                            T1.E_MAIL, 
-                            T1.DEPT, 
-                            T1.STAFF_GROUP,
-                            T1.REC_BY,
-                            T1.REC_DATE,
-                            T1.MODIFY_BY, 
-                            T1.MODIFY_DATE,
-                            T1.DEL_STATE, 
-                            T1.LOGON_DATE,
-                            ('0000'+ CONVERT(NVARCHAR, E1.PLANT)) AS PLANT,
-                            E2.PLANT_NAME,
-                            T2.GROUP_NAME, 
-                            T3.DEPT DEPT_NAME 
-                        FROM PRODUCTION.[dbo].PRO_REPORT_STAFF_USER T1 
-                        LEFT JOIN PRODUCTION.[dbo].PRO_REPORT_STAFF_GROUP T2 ON T2.ID=T1.STAFF_GROUP 
-                        LEFT JOIN PRODUCTION.[dbo].PRO_REPORT_DEPT T3 ON T3.ID=T1.DEPT 
-                        LEFT JOIN [ITDB].[dbo].[HR_HBD_EMPLOYEE_INFO] E1 ON E1.EMP_ID = T1.USERNAME
-                        LEFT JOIN [ITDB].[dbo].[HR_HBD_PLANT] E2 ON E2.ID = CONVERT(INT, E1.PLANT)
-                    WHERE T1.DEL_STATE >= 0 AND T1.USERNAME = '" + USERNAME + "' ";
+            // return @"SELECT T1.ID, T1.USERNAME, 
+            //                 T1.PASSWORD, 
+            //                 T1.NAME, 
+            //                 T1.E_MAIL, 
+            //                 T1.DEPT, 
+            //                 T1.STAFF_GROUP,
+            //                 T1.REC_BY,
+            //                 T1.REC_DATE,
+            //                 T1.MODIFY_BY, 
+            //                 T1.MODIFY_DATE,
+            //                 T1.DEL_STATE, 
+            //                 T1.LOGON_DATE,
+            //                 ('0000'+ CONVERT(NVARCHAR, E1.PLANT)) AS PLANT,
+            //                 E2.PLANT_NAME,
+            //                 T2.GROUP_NAME, 
+            //                 T3.DEPT DEPT_NAME 
+            //             FROM PRODUCTION.[dbo].PRO_REPORT_STAFF_USER T1 
+            //             LEFT JOIN PRODUCTION.[dbo].PRO_REPORT_STAFF_GROUP T2 ON T2.ID=T1.STAFF_GROUP 
+            //             LEFT JOIN PRODUCTION.[dbo].PRO_REPORT_DEPT T3 ON T3.ID=T1.DEPT 
+            //             LEFT JOIN [ITDB].[dbo].[HR_HBD_EMPLOYEE_INFO] E1 ON E1.EMP_ID = T1.USERNAME
+            //             LEFT JOIN [ITDB].[dbo].[HR_HBD_PLANT] E2 ON E2.ID = CONVERT(INT, E1.PLANT)
+            //         WHERE T1.DEL_STATE >= 0 AND T1.USERNAME = '" + USERNAME + "' ";
+
+            return $@"SELECT T1.ID, 
+                        T1.EMP_ID, 
+                        T1.EMP_NAME, 
+                        T1.EMP_MAIL, 
+                        T1.DEPT_ID, 
+                        HD.DEPT_NAME,
+                        HR.ROLE_NAME,
+                        T1.EMP_ROLE
+                    FROM HR_HBD_LOGIN AS T1
+                    LEFT JOIN HR_HBD_DEPT AS HD ON HD.ID = T1.DEPT_ID
+                    LEFT JOIN HR_HBD_ROLE AS HR ON HR.ID = T1.EMP_ROLE
+                WHERE T1.FLAG = 1 AND T1.EMP_ID = '" + USERNAME + "'";
         }
 
         public string UserViewByUserAlready()

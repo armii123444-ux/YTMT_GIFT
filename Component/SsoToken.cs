@@ -6,7 +6,7 @@ namespace YTMT_GIFT.Component   // ฝั่ง YOKO เปลี่ยนเป
 {
     public static class SsoToken
     {
-        public static string Create(string empId, string secret, int seconds = 300)
+        public static string Create(string empId, string secret, int seconds = 120)
         {
             var exp = DateTimeOffset.UtcNow.AddSeconds(seconds).ToUnixTimeSeconds();
             var payload = $"{empId}|{exp}|{Guid.NewGuid():N}";

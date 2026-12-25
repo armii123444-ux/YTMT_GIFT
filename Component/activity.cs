@@ -143,7 +143,7 @@ namespace YTMT_GIFT.Component
 
             var param = new List<SqlParameter>
             {
-                new SqlParameter("@p1", string.IsNullOrEmpty(model.EVENT_NAME) ? DBNull.Value : model.EVENT_NAME.Trim()),
+                new SqlParameter("@p1", string.IsNullOrEmpty(model.EVENT_NAME) ? DBNull.Value : model.EVENT_NAME.Trim()+"|"+(string.IsNullOrEmpty(model.EVENT_NAME_EN) ? DBNull.Value : model.EVENT_NAME_EN.Trim())),
                 new SqlParameter("@p2", model.EVENT_ADDITIONAL),
                 new SqlParameter("@p3", Guid.NewGuid().ToString("N")),   // KEY_QRCODE
                 new SqlParameter("@p4", string.IsNullOrEmpty(model.REC_BY) ? DBNull.Value : model.REC_BY.Trim())
@@ -261,7 +261,7 @@ namespace YTMT_GIFT.Component
             var param = new List<SqlParameter>
             {
                 new SqlParameter("@p0", model.ID!.Value),   // EVENT_ID
-                new SqlParameter("@p1", string.IsNullOrEmpty(model.EVENT_NAME) ? DBNull.Value : model.EVENT_NAME.Trim()),
+                new SqlParameter("@p1", string.IsNullOrEmpty(model.EVENT_NAME) ? DBNull.Value : model.EVENT_NAME.Trim()+"|"+(string.IsNullOrEmpty(model.EVENT_NAME_EN) ? DBNull.Value : model.EVENT_NAME_EN.Trim())),
                 new SqlParameter("@p2", model.EVENT_ADDITIONAL),
                 new SqlParameter("@p4", string.IsNullOrEmpty(model.REC_BY) ? DBNull.Value : model.REC_BY.Trim())   // UPDATE_BY
             };
@@ -532,7 +532,7 @@ namespace YTMT_GIFT.Component
                 INSERT INTO GIFT_HR_EVENT_TARGET (EVENT_ID, EMP_ID, SHIFT_NAME, REC_BY, REC_DATE)
                 SELECT @EVENT_ID,
                     LTRIM(RTRIM(EI.EMP_ID)),
-                    UPPER(LTRIM(RTRIM(HS.SHIFT_NAME)),
+                    UPPER(LTRIM(RTRIM(HS.SHIFT_NAME))),
                     @p4,
                     GETDATE()
                 FROM HR_HBD_EMPLOYEE_INFO EI

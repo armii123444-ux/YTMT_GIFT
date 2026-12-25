@@ -228,7 +228,12 @@
     });
 
 
-    $('#ansExport').on('click', () => Swal.fire('ยังไม่เปิดใช้งาน', 'จะเพิ่ม Export Excel ภายหลัง', 'info'));
+    // Export Excel ตามกะ/สถานะที่เลือกอยู่
+    $('#ansExport').on('click', function () {
+        if (!detail.event) return;
+        const qs = $.param({ eventId: detail.event.id, shift: detail.shift || '', status: detail.status || '' });
+        window.location.href = BASE_URL + 'api/answer/export?' + qs;
+    });
 
     // ===== Init =====
     reloadEvents();

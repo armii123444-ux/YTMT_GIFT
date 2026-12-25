@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using YTMT_GIFT.Component;
+using System.Globalization;
+using System.IO;
 
 namespace YTMT_GIFT.Controllers
 {
@@ -35,6 +37,34 @@ namespace YTMT_GIFT.Controllers
             try
             {
                 return Ok(await ReportBuilder.fetchReportDataBuilder(year, month, eventId, _configuration));
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = ex.Message });
+            }
+        }
+
+        [HttpGet("api/report/export")]
+        public async Task<IActionResult> ExportReport(int year, int month, int? eventId)
+        {
+            try
+            {
+                // ใช้ builder ตัวเดียวกับ api/report/data
+                var data = await ReportBuilder.fetchReportDataBuilder(year, month, eventId, _configuration);
+
+                string? eventName = eventId.HasValue
+                    ? data.Events?.FirstOrDefault(e => e.Id == eventId.Value)?.Name
+                    : null;
+
+                var bytes = ReportExcelBuilder.Build(data, year, month, eventName);
+
+                var safe = string.Concat((eventName ?? "All").Split(Path.GetInvalidFileNameChars())).Trim();
+                if (safe.Length > 50) safe = safe[..50];
+                var fileName = $"Report_{year}{month:00}_{safe}_{DateTime.Now.ToString("yyyyMMdd_HHmm", CultureInfo.InvariantCulture)}.xlsx";
+
+                return File(bytes,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    fileName);
             }
             catch (Exception ex)
             {

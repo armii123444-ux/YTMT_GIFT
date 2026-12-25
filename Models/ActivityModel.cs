@@ -30,6 +30,7 @@ namespace YTMT_GIFT.Models
     {
         public int? ID { get; set; }
         public string? EVENT_NAME { get; set; }
+        public string? EVENT_NAME_EN { get; set; }
         public string? SCHEDULE_CODE { get; set; }
         public string? EVENT_ADDITIONAL { get; set; }
         public string? KEY_QRCODE { get; set; }
@@ -62,6 +63,7 @@ namespace YTMT_GIFT.Models
          public int? ID { get; set; }                    // ← เพิ่ม: มีค่า = แก้ไข
         public int? PROMISE_QUESTION_ID { get; set; }   // ← เพิ่ม: ID ของคำมั่นสัญญาเดิม
         public string? EVENT_NAME { get; set; }
+        public string? EVENT_NAME_EN { get; set; }
         public bool EVENT_ADDITIONAL { get; set; }
         public int? PROMISE_SIZE_DIGITS { get; set; }
         public string? REC_BY { get; set; }

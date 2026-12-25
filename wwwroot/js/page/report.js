@@ -232,11 +232,11 @@
             <td class="rpt-center">${cell(e.all, e.id, '')}</td>
         </tr>`).join(''));
 
-        $('#rptFoot').html(`<tr>
-            <td>รวมทั้งหมด</td>
-            ${SHIFTS.map(s => `<td class="rpt-center">${cell(count(filterRows('', s.key)), '', s.key)}</td>`).join('')}
-            <td class="rpt-center">${cell(count(rows), '', '')}</td>
-        </tr>`);
+        // $('#rptFoot').html(`<tr>
+        //     <td>รวมทั้งหมด</td>
+        //     ${SHIFTS.map(s => `<td class="rpt-center">${cell(count(filterRows('', s.key)), '', s.key)}</td>`).join('')}
+        //     <td class="rpt-center">${cell(count(rows), '', '')}</td>
+        // </tr>`);
     }
 
     // ===== Modal รายชื่อ =====
@@ -348,7 +348,69 @@
 
     $('#rptYear, #rptMonth').on('change', fillEvents);
     $('#rptSearch').on('click', search);
-    $('#rptExport').on('click', () => Swal.fire('ยังไม่เปิดใช้งาน', 'จะเพิ่ม Export Excel หลังเชื่อม API', 'info'));
+    
+
+    // ดึงชื่อไฟล์จาก Content-Disposition (รองรับชื่อภาษาไทยใน filename*)
+    function fileNameFrom(header, fallback) {
+        if (!header) return fallback;
+        const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(header);
+        if (utf8) return decodeURIComponent(utf8[1]);
+        const plain = /filename="?([^";]+)"?/i.exec(header);
+        return plain ? plain[1] : fallback;
+    }
+
+    async function exportExcel() {
+        if (!rows.length) {
+            Swal.fire('ไม่มีข้อมูล', 'กรุณากดค้นหาข้อมูลก่อน Export', 'info');
+            return;
+        }
+
+        Swal.fire({
+            title: 'กำลัง Export Excel...',
+            text: 'กรุณารอสักครู่',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        const url = BASE_URL + 'api/report/export?' + $.param({
+            year: $('#rptYear').val(),
+            month: $('#rptMonth').val(),
+            eventId: $('#rptEvent').val()
+        });
+
+        try {
+            const res = await fetch(url, { method: 'GET', credentials: 'same-origin', cache: 'no-store' });
+
+            if (!res.ok) {
+                let msg = res.statusText || ('HTTP ' + res.status);
+                try { msg = (await res.json()).message || msg; } catch (e) { /* ไม่ใช่ JSON */ }
+                throw new Error(msg);
+            }
+
+            const type = res.headers.get('Content-Type') || '';
+            if (!type.includes('spreadsheetml')) {
+                // เช่น session หมดแล้วโดน redirect ไปหน้า login
+                throw new Error('ไฟล์ที่ได้รับไม่ใช่ Excel (session อาจหมดอายุ กรุณาเข้าสู่ระบบใหม่)');
+            }
+
+            const blob = await res.blob();
+            const fileName = fileNameFrom(res.headers.get('Content-Disposition'), 'Report.xlsx');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+
+            Swal.fire({ icon: 'success', title: 'Export เสร็จแล้ว', text: fileName, timer: 2500, showConfirmButton: false });
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Export ล้มเหลว', text: err.message || 'เกิดข้อผิดพลาด' });
+        }
+    }
+
+    $('#rptExport').on('click', exportExcel);
 
     // ===== Init =====
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
